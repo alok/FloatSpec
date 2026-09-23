@@ -94,9 +94,6 @@ because guessing gets it wrong: the ZR choice is `m` itself, not
   - `1` = `FLT_exp (-3) 3`
   - `2` = `FIX_exp (-1)`
   - `3` = `FTZ_exp (-3) 3`
-
-  Flocq's `FLT_exp` and `FTZ_exp` take `emin` first, but the FloatSpec
-  ports take `prec` first. The Lean fixture spells this out.
 - Division by zero: one input pair has `y = 0`. Its `div` column is
   compared across the two sides, but the oracle does not judge it.
 

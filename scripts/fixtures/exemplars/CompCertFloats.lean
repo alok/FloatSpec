@@ -32,6 +32,7 @@ namespace Exemplars.CompCertFloats
 
 open FloatSpec.Core
 open FloatSpec.Core.Zaux (Positive iter_nat)
+open FloatSpec.Core.FLT (FLT_exp)
 
 instance : Prec_gt_0 (53 : Int) := ⟨by decide⟩
 instance : Prec_lt_emax (53 : Int) (1024 : Int) := ⟨by decide⟩
@@ -40,12 +41,12 @@ instance : Prec_lt_emax (24 : Int) (128 : Int) := ⟨by decide⟩
 instance : Generic_fmt.Monotone_exp (FLT_exp (3 - (1024 : Int) - (53 : Int)) (53 : Int)) := by
   refine ⟨?_⟩
   intro a b hab
-  simp [FLT_exp, FLT.FLT_exp]
+  simp [FLT_exp]
   grind
 instance : Generic_fmt.Monotone_exp (FLT_exp (3 - (128 : Int) - (24 : Int)) (24 : Int)) := by
   refine ⟨?_⟩
   intro a b hab
-  simp [FLT_exp, FLT.FLT_exp]
+  simp [FLT_exp]
   grind
 
 /-! ### Rocq standard-library positives (BinNums/PosDef.v, PArith/BinPosDef.v) -/

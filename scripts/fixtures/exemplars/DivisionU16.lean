@@ -25,8 +25,8 @@ instance : Prec_gt_0 8 := ⟨by decide⟩
 
 abbrev F := FlocqFloat 2
 
-/-- Flocq's `FLT_exp (-65597) 64`; the FloatSpec port takes `prec` first. -/
-def register_fmt := FLT.FLT_exp 64 (-65597)
+/-- Flocq's `FLT_exp (-65597) 64`. -/
+def register_fmt := FLT.FLT_exp (-65597) 64
 def fma (x y z : F) := plus 2 register_fmt rnd_NE (Operations.Fmult 2 x y) z
 def fnma (x y z : F) :=
   plus 2 register_fmt rnd_NE z (Operations.Fopp 2 (Operations.Fmult 2 x y))
@@ -35,10 +35,10 @@ def frcpa (model b : Int) : F :=
   let one : F := ⟨1, 0⟩
   let fb : F := ⟨b, 0⟩
   match model with
-  | 0 => Compute.div 2 (FLT.FLT_exp 11 (-65597)) rnd_NE one fb
-  | 1 => Compute.div 2 (FLT.FLT_exp 11 (-65597)) rnd_DN one fb
-  | 2 => Compute.div 2 (FLT.FLT_exp 11 (-65597)) rnd_UP one fb
-  | _ => Compute.div 2 (FLT.FLT_exp 8 (-65597)) rnd_NE one fb
+  | 0 => Compute.div 2 (FLT.FLT_exp (-65597) 11) rnd_NE one fb
+  | 1 => Compute.div 2 (FLT.FLT_exp (-65597) 11) rnd_DN one fb
+  | 2 => Compute.div 2 (FLT.FLT_exp (-65597) 11) rnd_UP one fb
+  | _ => Compute.div 2 (FLT.FLT_exp (-65597) 8) rnd_NE one fb
 
 def div_u16_trace (model a b : Int) : List Int :=
   let y0 := frcpa model b

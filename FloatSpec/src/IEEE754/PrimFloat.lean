@@ -8,6 +8,7 @@ import Mathlib.Data.Real.Basic
 
 open Real
 open Classical
+open FloatSpec.Core.FLT (FLT_exp)
 
 namespace FaithfulPrimFloat
 
@@ -52,7 +53,7 @@ private instance instPrimFLTExpMonotone :
   simpa [FLT_exp] using
     (inferInstance :
       FloatSpec.Core.Generic_fmt.Monotone_exp
-        (FloatSpec.Core.FLT.FLT_exp primPrec (3 - primEmax - primPrec)))
+        (FloatSpec.Core.FLT.FLT_exp (3 - primEmax - primPrec) primPrec))
 
 abbrev PrimBinaryFloat := BinarySingleNaNFloat primPrec primEmax
 
@@ -1928,7 +1929,7 @@ private theorem primMag_le (x : ℝ) (k : Int) (hx : x ≠ 0) (h2 : |x| < (2 : �
 private abbrev primFexp : Int → Int := FLT_exp (3 - primEmax - primPrec) primPrec
 
 private theorem primFexp_eq (k : Int) : primFexp k = max (k - 53) (-1074) := by
-  simp [primFexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp, primPrec, primEmax]
+  simp [primFexp, FLT_exp, primPrec, primEmax]
 
 private theorem roundR_of_cexp (rnd : ℝ → Int) (x : ℝ) (c : Int)
     (hc : FloatSpec.Core.Generic_fmt.cexp 2 primFexp x = c) :

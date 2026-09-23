@@ -9,6 +9,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Data.Nat.BinaryRec
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 -- Local boolean negation alias (to mirror Coq's `bnot`)
 def bnot (b : Bool) : Bool := !b
@@ -1007,7 +1008,7 @@ theorem fexp_emax :
     (FLT_exp (3 - emax - prec) prec) emax = emax - prec := by
   -- Unfold FLT_exp: FLT_exp emin prec e = max (e - prec) emin
   -- Here: FLT_exp (3 - emax - prec) prec emax = max (emax - prec) (3 - emax - prec)
-  unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  unfold FLT_exp
   -- Show max (emax - prec) (3 - emax - prec) = emax - prec
   -- This requires (3 - emax - prec) ≤ (emax - prec), i.e., 3 - emax ≤ emax, i.e., 3 ≤ 2*emax
   -- From Prec_lt_emax we have emax ≥ 2, so 2*emax ≥ 4 > 3
@@ -1124,7 +1125,7 @@ theorem range_bounded_of_specFloat_bounded {prec emax : Int}
   have heq_max :
       e = max (FloatSpec.Core.Digits.Zdigits 2 (m : Int) + e - prec)
         (3 - emax - prec) := by
-    simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp] using heq
+    simpa [FLT_exp] using heq
   have hmax_le_e :
       max (FloatSpec.Core.Digits.Zdigits 2 (m : Int) + e - prec)
         (3 - emax - prec) ≤ e := by
@@ -1275,7 +1276,7 @@ theorem FLT_format_B2R_compat
     FloatSpec.Core.FLT.FLT_format (prec:=prec) (emin := 3 - emax - prec) 2
       (B2R (prec:=prec) (emax:=emax) x) := by
   have hgen : FloatSpec.Core.Generic_fmt.generic_format 2
-      (FloatSpec.Core.FLT.FLT_exp prec (3 - emax - prec))
+      (FloatSpec.Core.FLT.FLT_exp (3 - emax - prec) prec)
       (B2R (prec := prec) (emax := emax) x) :=
     generic_format_B2R_compat x hformat
   have hflt := FloatSpec.Core.FLT.FLT_format_generic
@@ -1869,7 +1870,7 @@ theorem bounded_canonical_lt_emax {prec emax : Int}
     rw [hcanon]
     -- FLT_exp emin prec M = max (M - prec) emin by definition
     -- Note: FLT_exp takes arguments in order (emin, prec, e)
-    simp only [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp only [FLT_exp]
     -- The definition is max (e - prec) emin
 
   -- With hmx_pos, mx > 0, so we proceed directly with the non-zero case

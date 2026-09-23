@@ -14,6 +14,7 @@ set_option linter.style.haveILetI false
 -- Translated from Coq file: flocq/src/Prop/Div_sqrt_error.v
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 variable (beta : Int) [ValidRadix beta]
 variable (prec : Int)
@@ -1460,7 +1461,7 @@ private lemma round_FLT_FLX_nearest
       FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x =
         FloatSpec.Core.Generic_fmt.cexp beta (FLX_exp prec) x := by
     have hEqExp : FLT_exp emin prec M = FLX_exp prec M := by
-      simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp, FLX_exp, FloatSpec.Core.FLX.FLX_exp,
+      simpa [FLT_exp, FLX_exp, FloatSpec.Core.FLX.FLX_exp,
         max_eq_left hcase]
     unfold FloatSpec.Core.Generic_fmt.cexp
     rw [← hM]
@@ -1494,7 +1495,7 @@ theorem sqrt_error_N_FLT_ex_without_prec_gt_one_payload
     have hx_flx : generic_format beta (FLX_exp prec) x := by
       have h := FloatSpec.Core.FLT.generic_format_FLX_FLT
         (prec := prec) (emin := emin) (beta := beta) (x := x)
-      simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp, FLX_exp, FloatSpec.Core.FLX.FLX_exp]
+      simpa [FLT_exp, FLX_exp, FloatSpec.Core.FLX.FLX_exp]
         using h hx
     rcases sqrt_error_N_FLX_ex_without_prec_gt_one_payload
         (beta := beta) (choice := choice)
@@ -1505,7 +1506,7 @@ theorem sqrt_error_N_FLT_ex_without_prec_gt_one_payload
         (beta := beta) (fexp := FLT_exp emin prec) (emin := emin)
       exact hge ⟨hβ, by
         intro e
-        simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]⟩ x hx_pos hx
+        simp [FLT_exp]⟩ x hx_pos hx
     have hsqrt_lower :
         (beta : ℝ) ^ (emin + prec - 1) ≤ |Real.sqrt x| := by
       have hsqrt_bpow :

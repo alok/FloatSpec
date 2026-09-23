@@ -8,6 +8,7 @@ import FloatSpec.src.IEEE754.BinarySingleNaNSourceFacade
 import FloatSpec.src.Pff.Pff2Flocq
 
 open Lean Meta Elab Command
+open FloatSpec.Core.FLT (FLT_exp)
 
 /-- Reject a direct source predicate premise at named elaborated parameters. -/
 elab "#guard_no_source_premise " target:ident cls:ident " at " parameters:ident+ : command =>
@@ -229,7 +230,7 @@ example {prec emax : Int} (sign : Bool) (mantissa : FloatSpec.Core.Zaux.Positive
     (hc : canonical_mantissa (prec := prec) (emax := emax)
       (FloatSpec.Core.Zaux.positiveToNat mantissa) exponent = true) :
     FloatSpec.Core.Generic_fmt.canonical 2
-      (FloatSpec.Core.FLT.FLT_exp prec (3 - emax - prec))
+      (FloatSpec.Core.FLT.FLT_exp (3 - emax - prec) prec)
       (FloatSpec.Core.Defs.FlocqFloat.mk
         (if sign then -(FloatSpec.Core.Zaux.positiveToNat mantissa : Int)
          else (FloatSpec.Core.Zaux.positiveToNat mantissa : Int)) exponent) :=
@@ -499,14 +500,14 @@ end SquareRootSourceContracts
 namespace FTZSourceContracts
 
 example (prec emin beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x) :
     FloatSpec.Core.FLX.FLXN_format prec beta x :=
-  FloatSpec.Core.FTZ.FLXN_format_FTZ prec emin beta x hx
+  FloatSpec.Core.FTZ.FLXN_format_FTZ emin prec beta x hx
 
 example (prec emin beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x) :
-    FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FTZ.FTZ_exp prec emin) x :=
-  FloatSpec.Core.FTZ.generic_format_FTZ prec emin beta x hx
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x) :
+    FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FTZ.FTZ_exp emin prec) x :=
+  FloatSpec.Core.FTZ.generic_format_FTZ emin prec beta x hx
 
 end FTZSourceContracts
 
@@ -528,56 +529,56 @@ namespace FLTUnrestrictedSourceContracts
 open FloatSpec.Core.Generic_fmt
 variable (beta prec emin : Int) [ValidRadix beta] (x : Real)
 example (h : (beta : Real) ^ (emin + prec - 1) ≤ |x|) :
-    FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FLT.FLT_exp prec emin) x =
+    FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FLT.FLT_exp emin prec) x =
       FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FLX.FLX_exp prec) x :=
-  FloatSpec.Core.FLT.cexp_FLT_FLX prec emin beta x h
+  FloatSpec.Core.FLT.cexp_FLT_FLX emin prec beta x h
 example (h : (beta : Real) ^ (emin + prec - 1) ≤ |x|)
     (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLX.FLX_exp prec) x) :
-    FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLT.FLT_exp prec emin) x :=
-  FloatSpec.Core.FLT.generic_format_FLT_FLX prec emin beta x h hx
-example (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLT.FLT_exp prec emin) x) :
+    FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLT.FLT_exp emin prec) x :=
+  FloatSpec.Core.FLT.generic_format_FLT_FLX emin prec beta x h hx
+example (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLT.FLT_exp emin prec) x) :
     FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLX.FLX_exp prec) x :=
-  FloatSpec.Core.FLT.generic_format_FLX_FLT prec emin beta x hx
+  FloatSpec.Core.FLT.generic_format_FLX_FLT emin prec beta x hx
 example (rnd : Real → Int) (h : (beta : Real) ^ (emin + prec - 1) ≤ |x|) :
-    round_to_generic beta (FloatSpec.Core.FLT.FLT_exp prec emin) rnd x =
+    round_to_generic beta (FloatSpec.Core.FLT.FLT_exp emin prec) rnd x =
       round_to_generic beta (FloatSpec.Core.FLX.FLX_exp prec) rnd x :=
-  FloatSpec.Core.FLT.round_FLT_FLX prec emin beta rnd x h
+  FloatSpec.Core.FLT.round_FLT_FLX emin prec beta rnd x h
 example (hne : x ≠ 0) (h : |x| < (beta : Real) ^ (emin + prec)) :
-    FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FLT.FLT_exp prec emin) x =
+    FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FLT.FLT_exp emin prec) x =
       FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FIX.FIX_exp emin) x :=
-  FloatSpec.Core.FLT.cexp_FLT_FIX prec emin beta x hne h
-example (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLT.FLT_exp prec emin) x) :
+  FloatSpec.Core.FLT.cexp_FLT_FIX emin prec beta x hne h
+example (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FLT.FLT_exp emin prec) x) :
     FloatSpec.Core.Generic_fmt.generic_format beta (FloatSpec.Core.FIX.FIX_exp emin) x :=
-  FloatSpec.Core.FLT.generic_format_FIX_FLT prec emin beta x hx
+  FloatSpec.Core.FLT.generic_format_FIX_FLT emin prec beta x hx
 
 example (h : (beta : Real) ^ (emin + prec - 1) ≤ |x|) :
-    FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp prec emin) x ≤
+    FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp emin prec) x ≤
       |x| * (beta : Real) ^ (1 - prec) :=
-  FloatSpec.Core.FLT.ulp_FLT_le prec emin beta x h
+  FloatSpec.Core.FLT.ulp_FLT_le emin prec beta x h
 example (e : Int) (hx : x ≠ 0)
     (hm : emin + prec ≤ FloatSpec.Core.Raux.mag beta x)
     (he : emin + prec - FloatSpec.Core.Raux.mag beta x ≤ e) :
-    FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp prec emin) (x * (beta : Real) ^ e) =
-      FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp prec emin) x * (beta : Real) ^ e :=
-  FloatSpec.Core.FLT.ulp_FLT_exact_shift prec emin beta x e hx hm he
+    FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp emin prec) (x * (beta : Real) ^ e) =
+      FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp emin prec) x * (beta : Real) ^ e :=
+  FloatSpec.Core.FLT.ulp_FLT_exact_shift emin prec beta x e hx hm he
 example (e : Int) (hx : 0 < x)
     (hm : emin + prec ≤ FloatSpec.Core.Raux.mag beta x)
     (he : emin + prec - FloatSpec.Core.Raux.mag beta x ≤ e) :
-    FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp prec emin) (x * (beta : Real) ^ e) =
-      FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp prec emin) x * (beta : Real) ^ e :=
-  FloatSpec.Core.FLT.succ_FLT_exact_shift_pos prec emin beta x e hx hm he
+    FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp emin prec) (x * (beta : Real) ^ e) =
+      FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp emin prec) x * (beta : Real) ^ e :=
+  FloatSpec.Core.FLT.succ_FLT_exact_shift_pos emin prec beta x e hx hm he
 example (e : Int) (hx : x ≠ 0)
     (hm : emin + prec + 1 ≤ FloatSpec.Core.Raux.mag beta x)
     (he : emin + prec - FloatSpec.Core.Raux.mag beta x + 1 ≤ e) :
-    FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp prec emin) (x * (beta : Real) ^ e) =
-      FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp prec emin) x * (beta : Real) ^ e :=
-  FloatSpec.Core.FLT.succ_FLT_exact_shift prec emin beta x e hx hm he
+    FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp emin prec) (x * (beta : Real) ^ e) =
+      FloatSpec.Core.Ulp.succ beta (FloatSpec.Core.FLT.FLT_exp emin prec) x * (beta : Real) ^ e :=
+  FloatSpec.Core.FLT.succ_FLT_exact_shift emin prec beta x e hx hm he
 example (e : Int) (hx : x ≠ 0)
     (hm : emin + prec + 1 ≤ FloatSpec.Core.Raux.mag beta x)
     (he : emin + prec - FloatSpec.Core.Raux.mag beta x + 1 ≤ e) :
-    FloatSpec.Core.Ulp.pred beta (FloatSpec.Core.FLT.FLT_exp prec emin) (x * (beta : Real) ^ e) =
-      FloatSpec.Core.Ulp.pred beta (FloatSpec.Core.FLT.FLT_exp prec emin) x * (beta : Real) ^ e :=
-  FloatSpec.Core.FLT.pred_FLT_exact_shift prec emin beta x e hx hm he
+    FloatSpec.Core.Ulp.pred beta (FloatSpec.Core.FLT.FLT_exp emin prec) (x * (beta : Real) ^ e) =
+      FloatSpec.Core.Ulp.pred beta (FloatSpec.Core.FLT.FLT_exp emin prec) x * (beta : Real) ^ e :=
+  FloatSpec.Core.FLT.pred_FLT_exact_shift emin prec beta x e hx hm he
 
 -- Positive precision is genuinely necessary for the reverse FIX-to-FLT
 -- inclusion: every other source premise holds in this zero-precision case.

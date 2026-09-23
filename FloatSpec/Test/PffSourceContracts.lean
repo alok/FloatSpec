@@ -21,6 +21,8 @@ surface in the test dependency graph and make accidental removal or renaming
 fail `FloatSpecTests`.
 -/
 
+open FloatSpec.Core.FLT (FLT_exp)
+
 #check FnormalPrecision
 #check NormalAndSubNormalNotEq
 #check ClosestErrorBoundNormal

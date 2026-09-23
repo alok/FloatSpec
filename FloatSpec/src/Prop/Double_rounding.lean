@@ -2161,19 +2161,19 @@ theorem round_round_mult_FLT (rnd : ℝ → Int)
     emin' ≤ 2 * emin →
     2 * prec ≤ prec' →
     ∀ x y,
-      FloatSpec.Core.FLT.FLT_format prec emin beta x →
-      FloatSpec.Core.FLT.FLT_format prec emin beta y →
+      FloatSpec.Core.FLT.FLT_format emin prec beta x →
+      FloatSpec.Core.FLT.FLT_format emin prec beta y →
       FloatSpec.Core.Generic_fmt.roundR beta
-          (FloatSpec.Core.FLT.FLT_exp prec emin) rnd
+          (FloatSpec.Core.FLT.FLT_exp emin prec) rnd
           (FloatSpec.Core.Generic_fmt.roundR beta
-            (FloatSpec.Core.FLT.FLT_exp prec' emin') rnd (x * y)) =
+            (FloatSpec.Core.FLT.FLT_exp emin' prec') rnd (x * y)) =
         FloatSpec.Core.Generic_fmt.roundR beta
-          (FloatSpec.Core.FLT.FLT_exp prec emin) rnd (x * y) := by
+          (FloatSpec.Core.FLT.FLT_exp emin prec) rnd (x * y) := by
   intro hemin hprec x y hx hy
   have hfexp :
       round_round_mult_hyp
-        (FloatSpec.Core.FLT.FLT_exp prec emin)
-        (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+        (FloatSpec.Core.FLT.FLT_exp emin prec)
+        (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
     constructor
     · intro ex ey
       simp [FloatSpec.Core.FLT.FLT_exp]
@@ -2183,8 +2183,8 @@ theorem round_round_mult_FLT (rnd : ℝ → Int)
       grind
   exact
     round_round_mult (beta := beta)
-      (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-      (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+      (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
       (rnd := rnd) hβ hfexp x y
       (FloatSpec.Core.FLT.generic_format_FLT (prec := prec) (emin := emin) beta x hx)
       (FloatSpec.Core.FLT.generic_format_FLT (prec := prec) (emin := emin) beta y hy)
@@ -2197,14 +2197,14 @@ theorem round_round_mult_FTZ (rnd : ℝ → Int)
     emin' + prec' ≤ 2 * emin + prec →
     2 * prec ≤ prec' →
     ∀ x y,
-      FloatSpec.Core.FTZ.FTZ_format prec emin beta x →
-      FloatSpec.Core.FTZ.FTZ_format prec emin beta y →
+      FloatSpec.Core.FTZ.FTZ_format emin prec beta x →
+      FloatSpec.Core.FTZ.FTZ_format emin prec beta y →
       FloatSpec.Core.Generic_fmt.roundR beta
-          (FloatSpec.Core.FTZ.FTZ_exp prec emin) rnd
+          (FloatSpec.Core.FTZ.FTZ_exp emin prec) rnd
           (FloatSpec.Core.Generic_fmt.roundR beta
-            (FloatSpec.Core.FTZ.FTZ_exp prec' emin') rnd (x * y)) =
+            (FloatSpec.Core.FTZ.FTZ_exp emin' prec') rnd (x * y)) =
         FloatSpec.Core.Generic_fmt.roundR beta
-          (FloatSpec.Core.FTZ.FTZ_exp prec emin) rnd (x * y) := by
+          (FloatSpec.Core.FTZ.FTZ_exp emin prec) rnd (x * y) := by
   intro hemin hprec x y hx hy
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := by omega
@@ -2212,8 +2212,8 @@ theorem round_round_mult_FTZ (rnd : ℝ → Int)
   haveI : Fact (0 < prec') := ⟨hprec'_pos⟩
   have hfexp :
       round_round_mult_hyp
-        (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-        (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+        (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+        (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
     constructor
     · intro ex ey
       unfold FloatSpec.Core.FTZ.FTZ_exp
@@ -2223,8 +2223,8 @@ theorem round_round_mult_FTZ (rnd : ℝ → Int)
       split_ifs <;> grind
   exact
     round_round_mult (beta := beta)
-      (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       (rnd := rnd) hβ hfexp x y
       (by simpa only [FloatSpec.Core.FTZ.FTZ_format_iff_generic] using hx)
       (by simpa only [FloatSpec.Core.FTZ.FTZ_format_iff_generic] using hy)
@@ -2250,14 +2250,14 @@ theorem round_round_mult_FLT_from_mode_and_prec_payload
     [FloatSpec.Core.Generic_fmt.Valid_rnd mode.rnd]
     (hβ : 1 < beta) (hemin : emin' ≤ 2 * emin)
     (hprec : 2 * prec ≤ prec') (x y : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x)
-    (hy : FloatSpec.Core.FLT.FLT_format prec emin beta y) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x)
+    (hy : FloatSpec.Core.FLT.FLT_format emin prec beta y) :
     FloatSpec.Calc.Round.round beta
-        (FloatSpec.Core.FLT.FLT_exp prec emin) mode
+        (FloatSpec.Core.FLT.FLT_exp emin prec) mode
         (FloatSpec.Calc.Round.round beta
-          (FloatSpec.Core.FLT.FLT_exp prec' emin') mode (x * y)) =
+          (FloatSpec.Core.FLT.FLT_exp emin' prec') mode (x * y)) =
       FloatSpec.Calc.Round.round beta
-        (FloatSpec.Core.FLT.FLT_exp prec emin) mode (x * y) := by
+        (FloatSpec.Core.FLT.FLT_exp emin prec) mode (x * y) := by
   simpa [FloatSpec.Calc.Round.round] using
     round_round_mult_FLT (beta := beta) mode.rnd emin prec emin' prec' hβ
       hemin hprec x y hx hy
@@ -2268,14 +2268,14 @@ theorem round_round_mult_FTZ_from_mode_and_prec_payload
     [FloatSpec.Core.Generic_fmt.Valid_rnd mode.rnd]
     (hβ : 1 < beta) (hemin : emin' + prec' ≤ 2 * emin + prec)
     (hprec : 2 * prec ≤ prec') (x y : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x)
-    (hy : FloatSpec.Core.FTZ.FTZ_format prec emin beta y) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x)
+    (hy : FloatSpec.Core.FTZ.FTZ_format emin prec beta y) :
     FloatSpec.Calc.Round.round beta
-        (FloatSpec.Core.FTZ.FTZ_exp prec emin) mode
+        (FloatSpec.Core.FTZ.FTZ_exp emin prec) mode
         (FloatSpec.Calc.Round.round beta
-          (FloatSpec.Core.FTZ.FTZ_exp prec' emin') mode (x * y)) =
+          (FloatSpec.Core.FTZ.FTZ_exp emin' prec') mode (x * y)) =
       FloatSpec.Calc.Round.round beta
-        (FloatSpec.Core.FTZ.FTZ_exp prec emin) mode (x * y) := by
+        (FloatSpec.Core.FTZ.FTZ_exp emin prec) mode (x * y) := by
   simpa [FloatSpec.Calc.Round.round] using
     round_round_mult_FTZ (beta := beta) mode.rnd emin prec emin' prec' hβ
       hemin hprec x y hx hy
@@ -4683,8 +4683,8 @@ theorem FLT_round_round_sqrt_hyp_from_prec_prime_payload
       2 * emin' ≤ emin - 4 * prec - 2)
     (hprec : 2 * prec + 2 ≤ prec') :
     round_round_sqrt_hyp
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   rcases heminprec with heminprec | heminprec
@@ -4714,8 +4714,8 @@ theorem FTZ_round_round_sqrt_hyp_from_prec_prime_payload
     (hemin : 2 * (emin' + prec') ≤ emin + prec ∧ emin + prec ≤ 1)
     (hprec : 2 * prec + 2 ≤ prec') :
     round_round_sqrt_hyp
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   rcases hemin with ⟨hemin_low, hemin_high⟩
@@ -4759,15 +4759,15 @@ theorem round_round_sqrt_FLT (emin prec emin' prec' : Int)
       2 * emin' ≤ emin - 4 * prec - 2)
     (hprec : 2 * prec + 2 ≤ prec')
     (x : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (Real.sqrt x) := by
   exact
     round_round_sqrt (beta := beta)
-      (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-      (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+      (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
       (choice1 := choice1) (choice2 := choice2) hβ
       (FLT_round_round_sqrt_hyp_from_prec_prime_payload
         (emin := emin) (prec := prec) (emin' := emin') (prec' := prec')
@@ -4782,15 +4782,15 @@ theorem round_round_sqrt_FTZ (emin prec emin' prec' : Int)
     (hemin : 2 * (emin' + prec') ≤ emin + prec ∧ emin + prec ≤ 1)
     (hprec : 2 * prec + 2 ≤ prec')
     (x : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (Real.sqrt x) := by
   exact
     round_round_sqrt (beta := beta)
-      (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       (choice1 := choice1) (choice2 := choice2) hβ
       (FTZ_round_round_sqrt_hyp_from_prec_prime_payload
         (emin := emin) (prec := prec) (emin' := emin') (prec' := prec')
@@ -4975,8 +4975,8 @@ theorem FLT_round_round_sqrt_radix_ge_4_hyp_from_prec_prime_payload
       2 * emin' ≤ emin - 4 * prec)
     (hprec : 2 * prec + 1 ≤ prec') :
     round_round_sqrt_radix_ge_4_hyp
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   rcases heminprec with heminprec | heminprec
@@ -5006,8 +5006,8 @@ theorem FTZ_round_round_sqrt_radix_ge_4_hyp_from_prec_prime_payload
     (hemin : 2 * (emin' + prec') ≤ emin + prec ∧ emin + prec ≤ 1)
     (hprec : 2 * prec + 1 ≤ prec') :
     round_round_sqrt_radix_ge_4_hyp
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   rcases hemin with ⟨hemin_low, hemin_high⟩
@@ -5054,15 +5054,15 @@ theorem round_round_sqrt_radix_ge_4_FLT (emin prec emin' prec' : Int)
       2 * emin' ≤ emin - 4 * prec)
     (hprec : 2 * prec + 1 ≤ prec')
     (x : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (Real.sqrt x) := by
   exact
     round_round_sqrt_radix_ge_4 (beta := beta)
-      (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-      (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+      (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
       (choice1 := choice1) (choice2 := choice2) hβ hβ4
       (FLT_round_round_sqrt_radix_ge_4_hyp_from_prec_prime_payload
         (emin := emin) (prec := prec) (emin' := emin') (prec' := prec')
@@ -5078,15 +5078,15 @@ theorem round_round_sqrt_radix_ge_4_FTZ (emin prec emin' prec' : Int)
     (hemin : 2 * (emin' + prec') ≤ emin + prec ∧ emin + prec ≤ 1)
     (hprec : 2 * prec + 1 ≤ prec')
     (x : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (Real.sqrt x) := by
   exact
     round_round_sqrt_radix_ge_4 (beta := beta)
-      (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       (choice1 := choice1) (choice2 := choice2) hβ hβ4
       (FTZ_round_round_sqrt_radix_ge_4_hyp_from_prec_prime_payload
         (emin := emin) (prec := prec) (emin' := emin') (prec' := prec')
@@ -9366,8 +9366,8 @@ theorem FLT_round_round_div_hyp_from_prec_prime_payload
     (hemin : emin' ≤ emin - prec - 2)
     (hprec : 2 * prec ≤ prec') :
     round_round_div_hyp
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   unfold round_round_div_hyp FloatSpec.Core.FLT.FLT_exp
@@ -9393,8 +9393,8 @@ theorem FTZ_round_round_div_hyp_from_prec_prime_payload
     (hemin : emin' + prec' ≤ emin - 1)
     (hprec : 2 * prec ≤ prec') :
     round_round_div_hyp
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   unfold round_round_div_hyp FloatSpec.Core.FTZ.FTZ_exp
@@ -9449,15 +9449,15 @@ theorem round_round_div_FLT (emin prec emin' prec' : Int)
     (hprec : 2 * prec ≤ prec')
     (x y : ℝ)
     (hy_ne : y ≠ 0)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x)
-    (hy : FloatSpec.Core.FLT.FLT_format prec emin beta y) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x)
+    (hy : FloatSpec.Core.FLT.FLT_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (x / y) := by
   exact round_round_div_from_generic_grids_even (beta := beta)
-    (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-    (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+    (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ) (heven := heven)
     (hexp := FLT_round_round_div_hyp_from_prec_prime_payload
@@ -9477,15 +9477,15 @@ theorem round_round_div_FTZ (emin prec emin' prec' : Int)
     (hprec : 2 * prec ≤ prec')
     (x y : ℝ)
     (hy_ne : y ≠ 0)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x)
-    (hy : FloatSpec.Core.FTZ.FTZ_format prec emin beta y) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x)
+    (hy : FloatSpec.Core.FTZ.FTZ_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (x / y) := by
   exact round_round_div_from_generic_grids_even (beta := beta)
-    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ) (heven := heven)
     (hexp := FTZ_round_round_div_hyp_from_prec_prime_payload
@@ -11073,8 +11073,8 @@ theorem FLT_round_round_plus_hyp_from_prec_prime_payload
     (hemin : emin' ≤ emin)
     (hprec : 2 * prec + 1 ≤ prec') :
     round_round_plus_hyp
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   unfold round_round_plus_hyp FloatSpec.Core.FLT.FLT_exp
   constructor
@@ -11097,15 +11097,15 @@ theorem round_round_plus_FLT (emin prec emin' prec' : Int)
     (hemin : emin' ≤ emin)
     (hprec : 2 * prec + 1 ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x)
-    (hy : FloatSpec.Core.FLT.FLT_format prec emin beta y) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x)
+    (hy : FloatSpec.Core.FLT.FLT_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (x + y) := by
   exact round_round_plus (beta := beta)
-    (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-    (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+    (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FLT_round_round_plus_hyp_from_prec_prime_payload
@@ -11123,15 +11123,15 @@ theorem round_round_minus_FLT (emin prec emin' prec' : Int)
     (hemin : emin' ≤ emin)
     (hprec : 2 * prec + 1 ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x)
-    (hy : FloatSpec.Core.FLT.FLT_format prec emin beta y) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x)
+    (hy : FloatSpec.Core.FLT.FLT_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (x - y) := by
   exact round_round_minus (beta := beta)
-    (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-    (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+    (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FLT_round_round_plus_hyp_from_prec_prime_payload
@@ -11147,8 +11147,8 @@ theorem FTZ_round_round_plus_hyp (emin prec emin' prec' : Int)
     (hemin : emin' + prec' ≤ emin + 1)
     (hprec : 2 * prec + 1 ≤ prec') :
     round_round_plus_hyp
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   unfold round_round_plus_hyp FloatSpec.Core.FTZ.FTZ_exp
   constructor
@@ -11171,15 +11171,15 @@ theorem round_round_plus_FTZ (emin prec emin' prec' : Int)
     (hemin : emin' + prec' ≤ emin + 1)
     (hprec : 2 * prec + 1 ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x)
-    (hy : FloatSpec.Core.FTZ.FTZ_format prec emin beta y) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x)
+    (hy : FloatSpec.Core.FTZ.FTZ_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (x + y) := by
   exact round_round_plus (beta := beta)
-    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FTZ_round_round_plus_hyp
@@ -11197,15 +11197,15 @@ theorem round_round_minus_FTZ (emin prec emin' prec' : Int)
     (hemin : emin' + prec' ≤ emin + 1)
     (hprec : 2 * prec + 1 ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x)
-    (hy : FloatSpec.Core.FTZ.FTZ_format prec emin beta y) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x)
+    (hy : FloatSpec.Core.FTZ.FTZ_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (x - y) := by
   exact round_round_minus (beta := beta)
-    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FTZ_round_round_plus_hyp
@@ -12281,8 +12281,8 @@ theorem FLT_round_round_plus_radix_ge_3_hyp_from_prec_prime_payload
     (hemin : emin' ≤ emin)
     (hprec : 2 * prec ≤ prec') :
     round_round_plus_radix_ge_3_hyp
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   unfold round_round_plus_radix_ge_3_hyp FloatSpec.Core.FLT.FLT_exp
   constructor
@@ -12305,15 +12305,15 @@ theorem round_round_plus_radix_ge_3_FLT (emin prec emin' prec' : Int)
     (hemin : emin' ≤ emin)
     (hprec : 2 * prec ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x)
-    (hy : FloatSpec.Core.FLT.FLT_format prec emin beta y) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x)
+    (hy : FloatSpec.Core.FLT.FLT_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (x + y) := by
   exact round_round_plus_radix_ge_3 (beta := beta)
-    (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-    (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+    (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FLT_round_round_plus_radix_ge_3_hyp_from_prec_prime_payload
@@ -12331,15 +12331,15 @@ theorem round_round_minus_radix_ge_3_FLT (emin prec emin' prec' : Int)
     (hemin : emin' ≤ emin)
     (hprec : 2 * prec ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FLT.FLT_format prec emin beta x)
-    (hy : FloatSpec.Core.FLT.FLT_format prec emin beta y) :
+    (hx : FloatSpec.Core.FLT.FLT_format emin prec beta x)
+    (hy : FloatSpec.Core.FLT.FLT_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin')
+      (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec')
       choice1 choice2 (x - y) := by
   exact round_round_minus_radix_ge_3 (beta := beta)
-    (fexp1 := FloatSpec.Core.FLT.FLT_exp prec emin)
-    (fexp2 := FloatSpec.Core.FLT.FLT_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FLT.FLT_exp emin prec)
+    (fexp2 := FloatSpec.Core.FLT.FLT_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FLT_round_round_plus_radix_ge_3_hyp_from_prec_prime_payload
@@ -12356,8 +12356,8 @@ theorem FTZ_round_round_plus_radix_ge_3_hyp
     (hemin : emin' + prec' ≤ emin + 1)
     (hprec : 2 * prec ≤ prec') :
     round_round_plus_radix_ge_3_hyp
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec'_pos : 0 < prec' := (Prec_gt_0.pos : 0 < prec')
   unfold round_round_plus_radix_ge_3_hyp FloatSpec.Core.FTZ.FTZ_exp
@@ -12381,15 +12381,15 @@ theorem round_round_plus_radix_ge_3_FTZ (emin prec emin' prec' : Int)
     (hemin : emin' + prec' ≤ emin + 1)
     (hprec : 2 * prec ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x)
-    (hy : FloatSpec.Core.FTZ.FTZ_format prec emin beta y) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x)
+    (hy : FloatSpec.Core.FTZ.FTZ_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (x + y) := by
   exact round_round_plus_radix_ge_3 (beta := beta)
-    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FTZ_round_round_plus_radix_ge_3_hyp
@@ -12407,15 +12407,15 @@ theorem round_round_minus_radix_ge_3_FTZ (emin prec emin' prec' : Int)
     (hemin : emin' + prec' ≤ emin + 1)
     (hprec : 2 * prec ≤ prec')
     (x y : ℝ)
-    (hx : FloatSpec.Core.FTZ.FTZ_format prec emin beta x)
-    (hy : FloatSpec.Core.FTZ.FTZ_format prec emin beta y) :
+    (hx : FloatSpec.Core.FTZ.FTZ_format emin prec beta x)
+    (hy : FloatSpec.Core.FTZ.FTZ_format emin prec beta y) :
     round_round_eq beta
-      (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+      (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec')
       choice1 choice2 (x - y) := by
   exact round_round_minus_radix_ge_3 (beta := beta)
-    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp prec emin)
-    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp prec' emin')
+    (fexp1 := FloatSpec.Core.FTZ.FTZ_exp emin prec)
+    (fexp2 := FloatSpec.Core.FTZ.FTZ_exp emin' prec')
     (choice1 := choice1) (choice2 := choice2)
     (hβ := hβ)
     (hexp := FTZ_round_round_plus_radix_ge_3_hyp
@@ -12438,8 +12438,8 @@ theorem FLX_round_round_plus_hyp (prec prec' : Int) [Prec_gt_0 prec]
 
 theorem FLT_round_round_plus_hyp (emin prec emin' prec' : Int)
     [Prec_gt_0 prec] (hemin : emin' ≤ emin) (hprec : 2 * prec + 1 ≤ prec') :
-    round_round_plus_hyp (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+    round_round_plus_hyp (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FLT_round_round_plus_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec') hemin hprec
@@ -12455,8 +12455,8 @@ theorem FLX_round_round_plus_radix_ge_3_hyp (prec prec' : Int)
 theorem FLT_round_round_plus_radix_ge_3_hyp
     (emin prec emin' prec' : Int) [Prec_gt_0 prec]
     (hemin : emin' ≤ emin) (hprec : 2 * prec ≤ prec') :
-    round_round_plus_radix_ge_3_hyp (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+    round_round_plus_radix_ge_3_hyp (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FLT_round_round_plus_radix_ge_3_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec') hemin hprec
@@ -12466,8 +12466,8 @@ theorem FLT_round_round_sqrt_hyp (emin prec emin' prec' : Int)
     (heminprec : emin' ≤ emin - prec - 2 ∨
       2 * emin' ≤ emin - 4 * prec - 2)
     (hprec : 2 * prec + 2 ≤ prec') :
-    round_round_sqrt_hyp (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+    round_round_sqrt_hyp (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FLT_round_round_sqrt_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec')
@@ -12477,8 +12477,8 @@ theorem FTZ_round_round_sqrt_hyp (emin prec emin' prec' : Int)
     [Prec_gt_0 prec]
     (hemin : 2 * (emin' + prec') ≤ emin + prec ∧ emin + prec ≤ 1)
     (hprec : 2 * prec + 2 ≤ prec') :
-    round_round_sqrt_hyp (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+    round_round_sqrt_hyp (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FTZ_round_round_sqrt_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec') hemin hprec
@@ -12487,8 +12487,8 @@ theorem FLT_round_round_sqrt_radix_ge_4_hyp
     (emin prec emin' prec' : Int) [Prec_gt_0 prec] (hemin : emin ≤ 0)
     (heminprec : emin' ≤ emin - prec - 1 ∨ 2 * emin' ≤ emin - 4 * prec)
     (hprec : 2 * prec + 1 ≤ prec') :
-    round_round_sqrt_radix_ge_4_hyp (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+    round_round_sqrt_radix_ge_4_hyp (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FLT_round_round_sqrt_radix_ge_4_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec')
@@ -12498,8 +12498,8 @@ theorem FTZ_round_round_sqrt_radix_ge_4_hyp
     (emin prec emin' prec' : Int) [Prec_gt_0 prec]
     (hemin : 2 * (emin' + prec') ≤ emin + prec ∧ emin + prec ≤ 1)
     (hprec : 2 * prec + 1 ≤ prec') :
-    round_round_sqrt_radix_ge_4_hyp (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+    round_round_sqrt_radix_ge_4_hyp (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FTZ_round_round_sqrt_radix_ge_4_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec') hemin hprec
@@ -12507,8 +12507,8 @@ theorem FTZ_round_round_sqrt_radix_ge_4_hyp
 theorem FLT_round_round_div_hyp (emin prec emin' prec' : Int)
     [Prec_gt_0 prec] (hemin : emin' ≤ emin - prec - 2)
     (hprec : 2 * prec ≤ prec') :
-    round_round_div_hyp (FloatSpec.Core.FLT.FLT_exp prec emin)
-      (FloatSpec.Core.FLT.FLT_exp prec' emin') := by
+    round_round_div_hyp (FloatSpec.Core.FLT.FLT_exp emin prec)
+      (FloatSpec.Core.FLT.FLT_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FLT_round_round_div_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec') hemin hprec
@@ -12516,8 +12516,8 @@ theorem FLT_round_round_div_hyp (emin prec emin' prec' : Int)
 theorem FTZ_round_round_div_hyp (emin prec emin' prec' : Int)
     [Prec_gt_0 prec] (hemin : emin' + prec' ≤ emin - 1)
     (hprec : 2 * prec ≤ prec') :
-    round_round_div_hyp (FloatSpec.Core.FTZ.FTZ_exp prec emin)
-      (FloatSpec.Core.FTZ.FTZ_exp prec' emin') := by
+    round_round_div_hyp (FloatSpec.Core.FTZ.FTZ_exp emin prec)
+      (FloatSpec.Core.FTZ.FTZ_exp emin' prec') := by
   letI : Prec_gt_0 prec' := ⟨by have := (Prec_gt_0.pos : 0 < prec); omega⟩
   exact FTZ_round_round_div_hyp_from_prec_prime_payload
     (emin := emin) (prec := prec) (emin' := emin') (prec' := prec') hemin hprec

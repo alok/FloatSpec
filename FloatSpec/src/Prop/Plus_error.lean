@@ -11,6 +11,7 @@ set_option linter.style.haveILetI false
 
 open Real
 open FloatSpec.Core.Defs
+open FloatSpec.Core.FLT (FLT_exp)
 
 variable (beta : Int) [ValidRadix beta]
 variable (fexp : Int → Int)
@@ -1064,7 +1065,7 @@ theorem round_FLT_plus_ge (x y : ℝ) (e : Int)
       using h
   haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp emin prec) := by
     simpa [FLT_exp] using
-      (inferInstance : FloatSpec.Core.Generic_fmt.Monotone_exp (FloatSpec.Core.FLT.FLT_exp prec emin))
+      (inferInstance : FloatSpec.Core.Generic_fmt.Monotone_exp (FloatSpec.Core.FLT.FLT_exp emin prec))
   exact le_trans hbpow_le_ulp
     (round_plus_ge_ulp (beta := beta) (fexp := FLT_exp emin prec)
       (rnd := rnd) (x := x) (y := y) hβ hx hy h_nonzero)

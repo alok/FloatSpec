@@ -8,6 +8,7 @@ import FloatSpec.src.SimprocWP
 -- Translated from Coq file: flocq/src/Pff/Pff.v
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 set_option linter.style.haveILetI false
 

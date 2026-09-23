@@ -74,6 +74,8 @@ end FloatSpec.Test.CalcRoundSource
 
 namespace FloatSpec.Test.RoundOddSource
 
+open FloatSpec.Core.FLT (FLT_exp)
+
 #check @mag_round_odd
 #check @fexp_round_odd
 

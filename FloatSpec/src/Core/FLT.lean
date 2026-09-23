@@ -35,7 +35,7 @@ set_option warningAsError true
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-- Floating-point exponent function
 
@@ -57,7 +57,7 @@ def FLT_exp (e : Int) : Int :=
     Local arithmetic regression for the Lean `FLT_exp` implementation.
 -/
 theorem FLT_exp_spec (e : Int) :
-    FLT_exp prec emin e = max (e - prec) emin := by
+    FLT_exp emin prec e = max (e - prec) emin := by
   rfl
 
 /-- Floating-point format predicate
@@ -70,7 +70,7 @@ theorem FLT_exp_spec (e : Int) :
 @[flocq_local "Lean compatibility payload; Flocq uses the bounded-mantissa FLT_format"]
 def FLT_format_from_generic_payload
     (beta : Int) [ValidRadix beta] (x : ℝ) : Prop :=
-  0 ≤ prec ∧ generic_format beta (FLT_exp prec emin) x
+  0 ≤ prec ∧ generic_format beta (FLT_exp emin prec) x
 
 /-- Exact FLoCq `FLT_format`: bounded mantissa and exponent representation. -/
 -- Source: https://gitlab.inria.fr/flocq/flocq/-/blob/7aab8f55bceec0cfafc3b3bc0e77e0dbb5a70c5f/src/Core/FLT.v#L36
@@ -83,7 +83,7 @@ def FLT_format (beta : Int) [ValidRadix beta] (x : ℝ) : Prop :=
 
 /-- `Valid_exp `instance for the FLT exponent function. -/
 instance FLT_exp_valid :
-    FloatSpec.Core.Generic_fmt.Valid_exp (FLT_exp prec emin) := by
+    FloatSpec.Core.Generic_fmt.Valid_exp (FLT_exp emin prec) := by
   refine ⟨?_⟩
   intro k
   refine And.intro ?h1 ?h2
@@ -107,10 +107,10 @@ instance FLT_exp_valid :
       have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
       have hprec_ge1 : (1 : Int) ≤ prec := Int.add_one_le_iff.mpr hprec_pos
       have hsub_nonpos : 1 - prec ≤ 0 := sub_nonpos.mpr hprec_ge1
-      have hlin : (FLT_exp prec emin k) + (1 - prec) ≤ (FLT_exp prec emin k) + 0 := by grind
-      have hlin' : (FLT_exp prec emin k) + 1 - prec ≤ (FLT_exp prec emin k) := by
+      have hlin : (FLT_exp emin prec k) + (1 - prec) ≤ (FLT_exp emin prec k) + 0 := by grind
+      have hlin' : (FLT_exp emin prec k) + 1 - prec ≤ (FLT_exp emin prec k) := by
         simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using hlin
-      have hemin_le : emin ≤ FLT_exp prec emin k := le_max_right _ _
+      have hemin_le : emin ≤ FLT_exp emin prec k := le_max_right _ _
       -- max ((fexp k) + 1 - prec) emin ≤ fexp k
       simpa [FLT_exp] using (max_le_iff.mpr ⟨hlin', hemin_le⟩)
     · intro l hl
@@ -118,10 +118,10 @@ instance FLT_exp_valid :
       have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
       have hprec_nonneg : 0 ≤ prec := le_of_lt hprec_pos
       -- First, show fexp k = emin (small regime under hk and prec > 0)
-      have hfk_eq : FLT_exp prec emin k = emin := by
+      have hfk_eq : FLT_exp emin prec k = emin := by
         by_cases hemle : emin ≤ k - prec
         · -- Then fexp k = k - prec, but hk would force k ≤ k - prec, contradicting prec > 0
-          have hf : FLT_exp prec emin k = k - prec := by simpa [FLT_exp, max_eq_left hemle]
+          have hf : FLT_exp emin prec k = k - prec := by simpa [FLT_exp, max_eq_left hemle]
           have hk' : k ≤ k - prec := by simpa [hf] using hk
           have h0le : (0 : Int) ≤ -prec := by
             have h' : k + 0 ≤ k + (-prec) := by
@@ -143,22 +143,18 @@ instance FLT_exp_valid :
         have h' := add_le_add_left this l
         have hll : l - prec ≤ l := by simpa [sub_eq_add_neg] using h'
         exact le_trans hll hl'
-      have hfl : FLT_exp prec emin l = emin := by
+      have hfl : FLT_exp emin prec l = emin := by
         have : max (l - prec) emin = emin := max_eq_right h_le_emin
         simpa [FLT_exp, this]
       -- Conclude fexp l = fexp k
       simpa [hfk_eq, hfl]
 
 instance FLT_exp_monotone :
-    Monotone_exp (FLT_exp prec emin) :=
+    Monotone_exp (FLT_exp emin prec) :=
   ⟨by
     intro a b hab
     simp only [FLT_exp]
     exact max_le_max (sub_le_sub_right hab prec) le_rfl⟩
-
-/-- Compatibility name retained for existing FloatSpec clients. -/
-@[flocq_local "Lean alias for the FLT_exp_monotone instance"]
-abbrev FLT_exp_mono := FLT_exp_monotone
 
 /-
 Coq (FLT.v):
@@ -168,7 +164,7 @@ Global Instance exists_NE_FLT :
 -/
 instance exists_NE_FLT (beta : Int) [ValidRadix beta]
     [hNE : Fact (beta % 2 ≠ 0 ∨ 1 < prec)] :
-    FloatSpec.Core.RoundNE.Exists_NE beta (FLT_exp prec emin) where
+    FloatSpec.Core.RoundNE.Exists_NE beta (FLT_exp emin prec) where
   exists_ne := by
     rcases hNE.out with hodd | hprec
     · exact Or.inl hodd
@@ -202,8 +198,8 @@ instance exists_NE_FLT (beta : Int) [ValidRadix beta]
 -/
 theorem FLT_format_from_generic_payload_spec
     (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FLT_format_from_generic_payload prec emin beta x ↔
-      generic_format beta (FLT_exp prec emin) x := by
+    FLT_format_from_generic_payload emin prec beta x ↔
+      generic_format beta (FLT_exp emin prec) x := by
   have hp : 0 ≤ prec := le_of_lt (Prec_gt_0.pos : 0 < prec)
   simp [FLT_format_from_generic_payload, hp]
 
@@ -215,7 +211,7 @@ theorem FLT_format_from_generic_payload_spec
     Local arithmetic regression for the Lean `FLT_exp` implementation.
 -/
 theorem FLT_exp_correct_spec (e : Int) :
-    FLT_exp prec emin e = max (e - prec) emin := by
+    FLT_exp emin prec e = max (e - prec) emin := by
   rfl
 
 /-- Legacy arithmetic regression: `Ztrunc 0 = 0`.
@@ -282,7 +278,7 @@ theorem FLT_format_abs_spec (beta : Int) [ValidRadix beta] (x : ℝ) :
     Local normal-exponent comparison with FLX, not a Flocq declaration.
 -/
 theorem FLT_exp_FLX_spec (e : Int) (h : emin ≤ e - prec) :
-    FLT_exp prec emin e = FLX.FLX_exp prec e := by
+    FLT_exp emin prec e = FLX.FLX_exp prec e := by
   -- Under this condition, `FLT_exp` coincides with `FLX_exp`.
   simp [FLT_exp, FLX.FLX_exp, max_eq_left h]
 
@@ -293,7 +289,7 @@ Theorem generic_format_FLT :
 -/
 omit [Prec_gt_0 prec] in
 theorem generic_format_FLT (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FLT_format prec emin beta x → generic_format beta (FLT_exp prec emin) x := by
+    FLT_format emin prec beta x → generic_format beta (FLT_exp emin prec) x := by
   intro hx
   rcases hx with ⟨f, rfl, hbound, hemin⟩
   by_cases hm : f.Fnum = 0
@@ -303,27 +299,27 @@ theorem generic_format_FLT (beta : Int) [ValidRadix beta] (x : ℝ) :
     have hmag : mag beta (F2R f) = mag beta (f.Fnum : ℝ) + f.Fexp :=
       FloatSpec.Core.Float_prop.mag_F2R
       (beta := beta) f.Fnum f.Fexp ValidRadix.valid hm
-    have hce : cexp beta (FLT_exp prec emin) (F2R f) ≤ f.Fexp := by
+    have hce : cexp beta (FLT_exp emin prec) (F2R f) ≤ f.Fexp := by
       simp only [cexp, FLT_exp]
       rw [hmag]
       exact max_le (by omega) hemin
-    exact (generic_format_F2R (beta := beta) (fexp := FLT_exp prec emin)
+    exact (generic_format_F2R (beta := beta) (fexp := FLT_exp emin prec)
       f.Fnum f.Fexp) (fun _ => hce)
 
 private theorem FLT_format_generic_run
     (beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : generic_format beta (FLT_exp prec emin) x) :
-    FLT_format prec emin beta x := by
-  let m := Ztrunc (scaled_mantissa beta (FLT_exp prec emin) x)
-  let e := cexp beta (FLT_exp prec emin) x
+    (hx : generic_format beta (FLT_exp emin prec) x) :
+    FLT_format emin prec beta x := by
+  let m := Ztrunc (scaled_mantissa beta (FLT_exp emin prec) x)
+  let e := cexp beta (FLT_exp emin prec) x
   refine ⟨(FlocqFloat.mk m e : FlocqFloat beta), ?_, ?_, ?_⟩
   · simpa [generic_format, m, e] using hx
   · have hsm := scaled_mantissa_generic
-      (beta := beta) (fexp := FLT_exp prec emin) x hx
-    have hsm_eq : scaled_mantissa beta (FLT_exp prec emin) x = (m : ℝ) := by
+      (beta := beta) (fexp := FLT_exp emin prec) x hx
+    have hsm_eq : scaled_mantissa beta (FLT_exp emin prec) x = (m : ℝ) := by
       simpa [pure, m] using hsm
     have hlt := scaled_mantissa_lt_bpow
-      (beta := beta) (fexp := FLT_exp prec emin) x ValidRadix.valid
+      (beta := beta) (fexp := FLT_exp emin prec) x ValidRadix.valid
     have hprec : 0 ≤ prec := le_of_lt (Prec_gt_0.pos : 0 < prec)
     have hpow : ((FloatSpec.Core.Zaux.Zpower beta prec : Int) : ℝ) =
         (beta : ℝ) ^ prec := by
@@ -331,7 +327,7 @@ private theorem FLT_format_generic_run
       exact (zpow_natCast (beta : ℝ) prec.toNat).symm.trans
         (by rw [Int.toNat_of_nonneg hprec])
     have hltR : |(m : ℝ)| < (beta : ℝ) ^ prec := by
-      have hexp : mag beta x - FLT_exp prec emin (mag beta x) ≤ prec := by
+      have hexp : mag beta x - FLT_exp emin prec (mag beta x) ≤ prec := by
         simp only [FLT_exp]
         omega
       exact lt_of_lt_of_le
@@ -351,14 +347,14 @@ Theorem FLT_format_generic :
   forall x, generic_format beta FLT_exp x -> FLT_format x.
 -/
 theorem FLT_format_generic (beta : Int) [ValidRadix beta] (x : ℝ) :
-    generic_format beta (FLT_exp prec emin) x → FLT_format prec emin beta x := by
+    generic_format beta (FLT_exp emin prec) x → FLT_format emin prec beta x := by
   intro hx
   exact FLT_format_generic_run (prec := prec) (emin := emin) beta x hx
 
 /-- Compatibility specification: the exact source predicate agrees with
 its generic-format characterization. -/
 theorem FLT_format_spec (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FLT_format prec emin beta x ↔ generic_format beta (FLT_exp prec emin) x := by
+    FLT_format emin prec beta x ↔ generic_format beta (FLT_exp emin prec) x := by
   constructor
   · exact fun hx => (generic_format_FLT (prec := prec) (emin := emin) beta x) hx
   · exact FLT_format_generic_run (prec := prec) (emin := emin) beta x
@@ -369,15 +365,15 @@ Theorem FLT_format_satisfies_any :
   satisfies_any FLT_format.
 -/
 theorem FLT_format_satisfies_any (beta : Int) [ValidRadix beta] :
-    FloatSpec.Core.Generic_fmt.satisfies_any (fun y => FLT_format prec emin beta y) := by
+    FloatSpec.Core.Generic_fmt.satisfies_any (fun y => FLT_format emin prec beta y) := by
   apply FloatSpec.Core.Generic_fmt.satisfies_any_eq
-    (F₁ := fun y => generic_format beta (FLT_exp prec emin) y)
+    (F₁ := fun y => generic_format beta (FLT_exp emin prec) y)
   · intro x
     constructor
     · exact FLT_format_generic_run (prec := prec) (emin := emin) beta x
     · exact fun hx => (generic_format_FLT (prec := prec) (emin := emin) beta x) hx
   · exact FloatSpec.Core.Generic_fmt.generic_format_satisfies_any
-      (beta := beta) (fexp := FLT_exp prec emin)
+      (beta := beta) (fexp := FLT_exp emin prec)
 
 /-
 Coq (FLT.v):
@@ -386,23 +382,23 @@ Theorem generic_format_FLT_bpow :
 -/
 theorem generic_format_FLT_bpow (beta : Int) [ValidRadix beta] (e : Int)
     (hemin_le_e : emin ≤ e) :
-    generic_format beta (FLT_exp prec emin) ((beta : ℝ) ^ e) := by
+    generic_format beta (FLT_exp emin prec) ((beta : ℝ) ^ e) := by
   have hβ : 1 < beta := ValidRadix.valid
   -- We will use `generic_format_bpow` once we show
-  -- `FLT_exp prec emin (e + 1) ≤ e`.
+  -- `FLT_exp emin prec (e + 1) ≤ e`.
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec_ge1 : (1 : Int) ≤ prec := Int.add_one_le_iff.mpr hprec_pos
   have h1_sub_prec_nonpos : 1 - prec ≤ 0 := sub_nonpos.mpr hprec_ge1
   have h_e1_sub_prec_le_e : e + 1 - prec ≤ e := by
     have := add_le_add_left h1_sub_prec_nonpos e
     simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
-  have hbound : (FLT_exp prec emin (e + 1)) ≤ e := by
+  have hbound : (FLT_exp emin prec (e + 1)) ≤ e := by
     -- `max (e + 1 - prec) emin ≤ e` from the two bounds
     exact (max_le_iff.mpr ⟨h_e1_sub_prec_le_e, hemin_le_e⟩)
   -- Apply the generic lemma for powers in generic format.
   simpa [FLT_exp]
     using FloatSpec.Core.Generic_fmt.generic_format_bpow
-      (beta := beta) (fexp := FLT_exp prec emin) (e := e) hbound
+      (beta := beta) (fexp := FLT_exp emin prec) (e := e) hbound
 
 /-
 Coq (FLT.v):
@@ -411,7 +407,7 @@ Theorem FLT_format_bpow :
 -/
 theorem FLT_format_bpow (beta : Int) [ValidRadix beta] (e : Int)
     (hemin_le_e : emin ≤ e) :
-    FLT_format prec emin beta ((beta : ℝ) ^ e) := by
+    FLT_format emin prec beta ((beta : ℝ) ^ e) := by
   have hβ : 1 < beta := ValidRadix.valid
   -- Show FLT_exp e ≤ e from `prec > 0` and `emin ≤ e`.
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
@@ -420,10 +416,10 @@ theorem FLT_format_bpow (beta : Int) [ValidRadix beta] (e : Int)
     have : -prec ≤ 0 := by simpa using (neg_nonpos.mpr hprec_nonneg)
     have := add_le_add_left this e
     simpa [sub_eq_add_neg] using this
-  have hfexp_le : (FLT_exp prec emin e) ≤ e :=
+  have hfexp_le : (FLT_exp emin prec e) ≤ e :=
     (max_le_iff.mpr ⟨h_e_sub_prec_le_e, hemin_le_e⟩)
   have hgeneric := FloatSpec.Core.Generic_fmt.generic_format_bpow'
-    (beta := beta) (fexp := FLT_exp prec emin) (e := e) hfexp_le
+    (beta := beta) (fexp := FLT_exp emin prec) (e := e) hfexp_le
   exact FLT_format_generic_run (prec := prec) (emin := emin) beta _ hgeneric
 
 /-
@@ -439,11 +435,11 @@ omit [Prec_gt_0 prec] in
 theorem generic_format_FLT_FLX (beta : Int) [ValidRadix beta] (x : ℝ)
     (hx_lb : (beta : ℝ) ^ (emin + prec - 1) ≤ |x|)
     (hx_fmt : generic_format beta (FLX.FLX_exp prec) x) :
-    generic_format beta (FLT_exp prec emin) x := by
+    generic_format beta (FLT_exp emin prec) x := by
   have hβ : 1 < beta := ValidRadix.valid
   -- Use the generic inclusion principle with a global lower bound e1 := emin + prec
   -- For e ≥ emin + prec, we have FLT_exp e = e - prec = FLX_exp prec e
-  have hle_all : ∀ e : Int, (emin + prec - 1) < e → (FLT_exp prec emin e) ≤ (FLX.FLX_exp prec e) := by
+  have hle_all : ∀ e : Int, (emin + prec - 1) < e → (FLT_exp emin prec e) ≤ (FLX.FLX_exp prec e) := by
     intro e he
     -- From emin + prec ≤ e, subtract prec from both sides
     have he' : emin + prec ≤ e := by omega
@@ -457,7 +453,7 @@ theorem generic_format_FLT_FLX (beta : Int) [ValidRadix beta] (x : ℝ)
   have := FloatSpec.Core.Generic_fmt.generic_inclusion_ge
               (beta := beta)
               (fexp1 := FLX.FLX_exp prec)
-              (fexp2 := FLT_exp prec emin)
+              (fexp2 := FLT_exp emin prec)
               (e1 := emin + prec - 1)
   have hres := this hβ hle_all x hx_lb hx_fmt
   simpa using hres
@@ -473,7 +469,7 @@ omit [Prec_gt_0 prec] in
 @[flocq_source "src/Core/FLT.v" 130 "cexp_FLT_FLX"]
 theorem cexp_FLT_FLX (beta : Int) [ValidRadix beta] (x : ℝ)
     (hx_lb : (beta : ℝ) ^ (emin + prec - 1) ≤ |x|) :
-    cexp beta (FLT_exp prec emin) x = cexp beta (FLX.FLX_exp prec) x := by
+    cexp beta (FLT_exp emin prec) x = cexp beta (FLX.FLX_exp prec) x := by
   have hβ : 1 < beta := ValidRadix.valid
   set M : Int := (FloatSpec.Core.Raux.mag beta x) with hM
   have hx_upper : |x| < (beta : ℝ) ^ M := by
@@ -483,21 +479,21 @@ theorem cexp_FLT_FLX (beta : Int) [ValidRadix beta] (x : ℝ)
       lt_of_le_of_lt hx_lb hx_upper
     exact FloatSpec.Core.Raux.bpow_lt_bpow beta (emin + prec) M hβ hpow
   -- Under this condition, FLT_exp and FLX_exp coincide at M
-  have hEqExp : FLT_exp prec emin M = FLX.FLX_exp prec M := by
+  have hEqExp : FLT_exp emin prec M = FLX.FLX_exp prec M := by
     have : emin ≤ M - prec := by
       -- Subtract `prec` from both sides of (emin + prec) ≤ M
       have := sub_le_sub_right h_e1_le_M prec
       simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
     simpa [FLT_exp, FLX.FLX_exp, max_eq_left this]
   unfold FloatSpec.Core.Generic_fmt.cexp
-  change FLT_exp prec emin M = FLX.FLX_exp prec M
+  change FLT_exp emin prec M = FLX.FLX_exp prec M
   simpa [hEqExp]
 
 end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -506,18 +502,18 @@ Lemma negligible_exp_FLT :
 
 Lean: prove existence of a negligible exponent bound for FLT.
 -/
-private lemma negligible_exp_FLT_exists (prec emin : Int) [Prec_gt_0 prec] :
-    ∃ n : Int, FloatSpec.Core.Ulp.negligible_exp (fexp := FLT_exp prec emin) = some n ∧ n ≤ emin := by
+private lemma negligible_exp_FLT_exists (emin prec : Int) [Prec_gt_0 prec] :
+    ∃ n : Int, FloatSpec.Core.Ulp.negligible_exp (fexp := FLT_exp emin prec) = some n ∧ n ≤ emin := by
   classical
   -- Build a witness that `∃ n, n ≤ fexp n` using `n = emin`.
-  have hWitness : ∃ n : Int, n ≤ FLT_exp prec emin n :=
+  have hWitness : ∃ n : Int, n ≤ FLT_exp emin prec n :=
     ⟨emin, by simpa [FLT_exp] using le_max_right (emin - prec) emin⟩
   -- Use the canonical spec of `negligible_exp` and eliminate the `none` branch.
-  rcases FloatSpec.Core.Ulp.negligible_exp_spec' (fexp := FLT_exp prec emin) with hnone | hsome
+  rcases FloatSpec.Core.Ulp.negligible_exp_spec' (fexp := FLT_exp emin prec) with hnone | hsome
   · -- `none` branch contradicts `FLT_exp emin = emin`.
     rcases hnone with ⟨hEqNone, hforall⟩
-    have hlt : FLT_exp prec emin emin < emin := hforall emin
-    have hEq : FLT_exp prec emin emin = emin := by
+    have hlt : FLT_exp emin prec emin < emin := hforall emin
+    have hEq : FLT_exp emin prec emin = emin := by
       have : emin - prec ≤ emin := by
         have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
         have : -prec ≤ 0 := neg_nonpos.mpr (le_of_lt hprec_pos)
@@ -541,7 +537,7 @@ private lemma negligible_exp_FLT_exists (prec emin : Int) [Prec_gt_0 prec] :
     exact ⟨n, hopt, hle_emin⟩
 
 theorem negligible_exp_FLT (beta : Int) [ValidRadix beta] :
-    ∃ n, FloatSpec.Core.Ulp.negligible_exp (fexp := FLT_exp prec emin) = some n ∧ n ≤ emin :=
+    ∃ n, FloatSpec.Core.Ulp.negligible_exp (fexp := FLT_exp emin prec) = some n ∧ n ≤ emin :=
   negligible_exp_FLT_exists (prec := prec) (emin := emin)
 
 /-
@@ -554,7 +550,7 @@ Theorem generic_format_FIX_FLT :
 omit [Prec_gt_0 prec] in
 @[flocq_source "src/Core/FLT.v" 234 "generic_format_FIX_FLT"]
 theorem generic_format_FIX_FLT (beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : generic_format beta (FLT_exp prec emin) x) :
+    (hx : generic_format beta (FLT_exp emin prec) x) :
     generic_format beta (FloatSpec.Core.FIX.FIX_exp emin) x := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
@@ -564,9 +560,9 @@ theorem generic_format_FIX_FLT (beta : Int) [ValidRadix beta] (x : ℝ)
     FloatSpec.Core.Generic_fmt.cexp at hx
   -- Notation for the magnitude and the FLT canonical exponent
   set M : Int := (FloatSpec.Core.Raux.mag beta x) with hM
-  set e1 : Int := FLT_exp prec emin M with he1
+  set e1 : Int := FLT_exp emin prec M with he1
   -- Notation for the truncated mantissa under FLT
-  set m1 : Int := (FloatSpec.Core.Raux.Ztrunc (x * (beta : ℝ) ^ (-(FLT_exp prec emin M)))) with hm1
+  set m1 : Int := (FloatSpec.Core.Raux.Ztrunc (x * (beta : ℝ) ^ (-(FLT_exp emin prec M)))) with hm1
   -- Unfold F2R at the hypothesis side to obtain x = m1 * β^e1
   have hx_eq : x = ((m1 : ℝ) * (beta : ℝ) ^ e1) := by
     -- Reduce the hypothesis to a concrete equality
@@ -616,7 +612,7 @@ end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -631,24 +627,24 @@ Theorem generic_format_FLT_FIX :
 theorem generic_format_FLT_FIX (beta : Int) [ValidRadix beta] (x : ℝ)
     (hx_le : |x| ≤ (beta : ℝ) ^ (emin + prec))
     (hx_fmt : generic_format beta (FloatSpec.Core.FIX.FIX_exp (emin := emin)) x) :
-    generic_format beta (FLT_exp prec emin) x := by
+    generic_format beta (FLT_exp emin prec) x := by
   have hβ : 1 < beta := ValidRadix.valid
   -- Use inclusion under an upper bound with e2 := emin + prec
-  have hle_all : ∀ e : Int, e ≤ (emin + prec) → (FLT_exp prec emin e) ≤ (FloatSpec.Core.FIX.FIX_exp (emin := emin) e) := by
+  have hle_all : ∀ e : Int, e ≤ (emin + prec) → (FLT_exp emin prec e) ≤ (FloatSpec.Core.FIX.FIX_exp (emin := emin) e) := by
     intro e he
     -- From e ≤ emin + prec, get e - prec ≤ emin
     have : e - prec ≤ emin + prec - prec := sub_le_sub_right he prec
     have hsub : e - prec ≤ emin := by
       simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
     -- Then max (e - prec) emin ≤ emin and FIX_exp e = emin
-    have : (FLT_exp prec emin e) ≤ emin := by
+    have : (FLT_exp emin prec e) ≤ emin := by
       simpa [FLT_exp] using (max_le_iff.mpr ⟨hsub, le_rfl⟩)
     simpa [FloatSpec.Core.FIX.FIX_exp] using this
   -- Apply the generic inclusion lemma (≤ case)
   have hres := FloatSpec.Core.Generic_fmt.generic_inclusion_le
                 (beta := beta)
                 (fexp1 := FloatSpec.Core.FIX.FIX_exp (emin := emin))
-                (fexp2 := FLT_exp prec emin)
+                (fexp2 := FLT_exp emin prec)
                 (e2 := emin + prec)
                 hβ hle_all x hx_le hx_fmt
   simpa using hres
@@ -657,7 +653,7 @@ end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-- Coq ({lit}`FLT.v`):
 Theorem {lit}`ulp_FLT_0`: {lit}`ulp beta FLT_exp 0 = bpow emin`.
@@ -665,7 +661,7 @@ Theorem {lit}`ulp_FLT_0`: {lit}`ulp beta FLT_exp 0 = bpow emin`.
 Lean (spec): The ULP under FLT at 0 equals {lit}`β^emin`.
 -/
 theorem ulp_FLT_0 (beta : Int) [ValidRadix beta] :
-    FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0 = (beta : ℝ) ^ emin := by
+    FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0 = (beta : ℝ) ^ emin := by
   classical
   -- From FLT, `negligible_exp` supplies a witness `n` with `n ≤ emin`.
   have ⟨n, hsome, hn_le_emin⟩ :=
@@ -673,11 +669,11 @@ theorem ulp_FLT_0 (beta : Int) [ValidRadix beta] :
   -- Evaluate `ulp` at zero using the computed witness.
   -- Under the `some` branch, ulp 0 = β^(fexp n).
   have :
-      (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0)
-        = ((beta : ℝ) ^ (FLT_exp prec emin n)) := by
+      (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0)
+        = ((beta : ℝ) ^ (FLT_exp emin prec n)) := by
     simp [FloatSpec.Core.Ulp.ulp, hsome]
   -- Show that for any `n ≤ emin`, FLT_exp n = emin.
-  have h_fexp_n_eq : FLT_exp prec emin n = emin := by
+  have h_fexp_n_eq : FLT_exp emin prec n = emin := by
     -- Since `prec > 0`, we have `0 ≤ prec`, hence `n - prec ≤ n ≤ emin`.
     have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
     have hprec_nonneg : 0 ≤ prec := le_of_lt hprec_pos
@@ -697,7 +693,7 @@ Lean (spec): If {lit}`|x| < β^(emin+prec)`, then ULP under FLT at x equals {lit
 -/
 theorem ulp_FLT_small (beta : Int) [ValidRadix beta] (x : ℝ)
     (hx_lt : |x| < (beta : ℝ) ^ (emin + prec)) :
-    FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x = (beta : ℝ) ^ emin := by
+    FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x = (beta : ℝ) ^ emin := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   by_cases hx0 : x = 0
@@ -719,25 +715,25 @@ theorem ulp_FLT_small (beta : Int) [ValidRadix beta] (x : ℝ)
     have hsub_le : M - prec ≤ emin := by
       have := sub_le_sub_right hM_le prec
       simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
-    have hfexp_eq : FLT_exp prec emin M = emin := by
+    have hfexp_eq : FLT_exp emin prec M = emin := by
       simpa [FLT_exp, max_eq_right hsub_le]
     -- Evaluate `ulp` at a nonzero input, inline `cexp`, and rewrite the exponent to `emin`.
     have hcexp_run :
-        (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)
-          = FLT_exp prec emin ((FloatSpec.Core.Raux.mag beta x)) := by
+        (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)
+          = FLT_exp emin prec ((FloatSpec.Core.Raux.mag beta x)) := by
       unfold FloatSpec.Core.Generic_fmt.cexp
       simp [FloatSpec.Core.Raux.mag]
     have hfexp_mag_eq :
-        FLT_exp prec emin ((FloatSpec.Core.Raux.mag beta x)) = emin := by
+        FLT_exp emin prec ((FloatSpec.Core.Raux.mag beta x)) = emin := by
       simpa [hM]
         using hfexp_eq
-    have hxrun : (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) = (beta : ℝ) ^ emin := by
+    have hxrun : (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) = (beta : ℝ) ^ emin := by
       unfold FloatSpec.Core.Ulp.ulp
       -- Use transitivity to show cexp = emin
-      have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x = emin := by
-        calc FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x
-          = FLT_exp prec emin (FloatSpec.Core.Raux.mag beta x) := hcexp_run
-          _ = FLT_exp prec emin M := by rw [hM]
+      have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x = emin := by
+        calc FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x
+          = FLT_exp emin prec (FloatSpec.Core.Raux.mag beta x) := hcexp_run
+          _ = FLT_exp emin prec M := by rw [hM]
           _ = emin := hfexp_eq
       simp [hx_ne, hcexp_eq]
     exact hxrun
@@ -753,7 +749,7 @@ omit [Prec_gt_0 prec] in
 @[flocq_source "src/Core/FLT.v" 217 "cexp_FLT_FIX"]
 theorem cexp_FLT_FIX (beta : Int) [ValidRadix beta] (x : ℝ)
     (hx_ne : x ≠ 0) (hx_lt : |x| < (beta : ℝ) ^ (emin + prec)) :
-    cexp beta (FLT_exp prec emin) x =
+    cexp beta (FLT_exp emin prec) x =
       cexp beta (FloatSpec.Core.FIX.FIX_exp emin) x := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
@@ -769,12 +765,12 @@ theorem cexp_FLT_FIX (beta : Int) [ValidRadix beta] (x : ℝ)
   have hsub_le : M - prec ≤ emin := by
     have := sub_le_sub_right hM_le prec
     simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
-  have hfexp_eq : FLT_exp prec emin M = emin := by
+  have hfexp_eq : FLT_exp emin prec M = emin := by
     simpa [FLT_exp, max_eq_right hsub_le]
   -- Compute both canonical exponents and show they coincide
   have hcexp_FLT_run :
-      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)
-        = FLT_exp prec emin ((FloatSpec.Core.Raux.mag beta x)) := by
+      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)
+        = FLT_exp emin prec ((FloatSpec.Core.Raux.mag beta x)) := by
     unfold FloatSpec.Core.Generic_fmt.cexp
     simp [FloatSpec.Core.Raux.mag]
   have hcexp_FIX_run :
@@ -783,7 +779,7 @@ theorem cexp_FLT_FIX (beta : Int) [ValidRadix beta] (x : ℝ)
     unfold FloatSpec.Core.Generic_fmt.cexp
     simp [FloatSpec.Core.Raux.mag]
   have hxrun :
-      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)
+      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)
         = (FloatSpec.Core.Generic_fmt.cexp beta (FloatSpec.Core.FIX.FIX_exp (emin := emin)) x) := by
     simpa [hcexp_FLT_run, hcexp_FIX_run, hM, hfexp_eq, FloatSpec.Core.FIX.FIX_exp]
   simpa [Id.run, bind, pure] using hxrun
@@ -792,7 +788,7 @@ end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -801,25 +797,25 @@ Theorem generic_format_FLT_1 :
   generic_format beta FLT_exp 1.
 -/
 theorem generic_format_FLT_1 (beta : Int) [ValidRadix beta] (hemin_le_zero : emin ≤ 0) :
-    generic_format beta (FLT_exp prec emin) 1 := by
+    generic_format beta (FLT_exp emin prec) 1 := by
   have hβ : 1 < beta := ValidRadix.valid
   -- We will use `generic_format_bpow` at exponent e = 0.
   -- It requires `FLT_exp (0+1) ≤ 0`, which follows from `prec > 0` and `emin ≤ 0`.
   have hprec_pos : 0 < prec := (Prec_gt_0.pos : 0 < prec)
   have hprec_ge1 : (1 : Int) ≤ prec := Int.add_one_le_iff.mpr hprec_pos
   have h1_sub_prec_nonpos : 1 - prec ≤ 0 := sub_nonpos.mpr hprec_ge1
-  have hbound : (FLT_exp prec emin (0 + 1)) ≤ 0 := by
+  have hbound : (FLT_exp emin prec (0 + 1)) ≤ 0 := by
     simpa [FLT_exp] using (max_le_iff.mpr ⟨h1_sub_prec_nonpos, hemin_le_zero⟩)
   -- Apply the power lemma and rewrite `(β : ℝ)^0 = 1`.
   have h := FloatSpec.Core.Generic_fmt.generic_format_bpow
-              (beta := beta) (fexp := FLT_exp prec emin) (e := (0 : Int)) hbound
+              (beta := beta) (fexp := FLT_exp emin prec) (e := (0 : Int)) hbound
   simpa using h
 
 end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -830,13 +826,13 @@ Theorem generic_format_FLX_FLT :
 omit [Prec_gt_0 prec] in
 @[flocq_source "src/Core/FLT.v" 193 "generic_format_FLX_FLT"]
 theorem generic_format_FLX_FLT (beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : generic_format beta (FLT_exp prec emin) x) :
+    (hx : generic_format beta (FLT_exp emin prec) x) :
     generic_format beta (FLX.FLX_exp prec) x := by
   have hβ : 1 < beta := ValidRadix.valid
   -- Use the generic inclusion on magnitude: FLX_exp ≤ FLT_exp pointwise
   have hpoint : x ≠ 0 →
       (FLX.FLX_exp prec) ((FloatSpec.Core.Raux.mag beta x))
-        ≤ (FLT_exp prec emin) ((FloatSpec.Core.Raux.mag beta x)) := by
+        ≤ (FLT_exp emin prec) ((FloatSpec.Core.Raux.mag beta x)) := by
     intro _
     -- FLT_exp m = max (m - prec) emin, whereas FLX_exp m = m - prec
     -- Hence the inequality holds by `le_max_left`.
@@ -845,7 +841,7 @@ theorem generic_format_FLX_FLT (beta : Int) [ValidRadix beta] (x : ℝ)
   have hrun : (generic_format beta (FLX.FLX_exp prec) x) :=
     (FloatSpec.Core.Generic_fmt.generic_inclusion_mag
       (beta := beta)
-      (fexp1 := FLT_exp prec emin)
+      (fexp1 := FLT_exp emin prec)
       (fexp2 := FLX.FLX_exp prec)
       (x := x)) hβ hpoint hx
   exact hrun
@@ -854,7 +850,7 @@ end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -866,7 +862,7 @@ omit [Prec_gt_0 prec] in
 @[flocq_source "src/Core/FLT.v" 324 "ulp_FLT_le"]
 theorem ulp_FLT_le (beta : Int) [ValidRadix beta] (x : ℝ)
     (hx_lb : (beta : ℝ) ^ (emin + prec - 1) ≤ |x|) :
-    FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x ≤ |x| * (beta : ℝ) ^ (1 - prec) := by
+    FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x ≤ |x| * (beta : ℝ) ^ (1 - prec) := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   -- Basic positivity from 1 < beta
@@ -880,36 +876,36 @@ theorem ulp_FLT_le (beta : Int) [ValidRadix beta] (x : ℝ)
   -- Notation for the logarithmic magnitude and canonical exponent
   set M : Int := (FloatSpec.Core.Raux.mag beta x) with hM
   have hcexp_run :
-      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)
-        = FLT_exp prec emin ((FloatSpec.Core.Raux.mag beta x)) := by
+      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)
+        = FLT_exp emin prec ((FloatSpec.Core.Raux.mag beta x)) := by
     unfold FloatSpec.Core.Generic_fmt.cexp
     simp [FloatSpec.Core.Raux.mag]
   -- Evaluate `ulp` on a nonzero input
   have hulp_run :
-      (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x)
-        = (beta : ℝ) ^ (FLT_exp prec emin M) := by
+      (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x)
+        = (beta : ℝ) ^ (FLT_exp emin prec M) := by
     unfold FloatSpec.Core.Ulp.ulp
     -- Align cexp at Id monad level
-    have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x = FLT_exp prec emin M := by
+    have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x = FLT_exp emin prec M := by
       simp only [Id.run, ← hM] at hcexp_run ⊢
       exact hcexp_run
     simp [hx_ne, hcexp_eq]
   -- We aim to show: β^(fexp M) ≤ |x| * β^(1 - prec).
   -- Split the exponent so we can factor out β^(1 - prec).
   have hsplit :
-      (beta : ℝ) ^ (FLT_exp prec emin M)
-        = (beta : ℝ) ^ ((FLT_exp prec emin M) + prec + -1) * (beta : ℝ) ^ (1 + -prec) := by
+      (beta : ℝ) ^ (FLT_exp emin prec M)
+        = (beta : ℝ) ^ ((FLT_exp emin prec M) + prec + -1) * (beta : ℝ) ^ (1 + -prec) := by
     -- zpow_add₀ on (e + prec - 1) and (1 - prec), noting their sum is e
-    have := zpow_add₀ hbne ((FLT_exp prec emin M) + prec + -1) (1 + -prec)
+    have := zpow_add₀ hbne ((FLT_exp emin prec M) + prec + -1) (1 + -prec)
     -- Rearrange the sum in the exponent to `e`
     simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
       using this
   -- It suffices to show: β^( (FLT_exp M) + prec - 1 ) ≤ |x|
-  have hcore : (beta : ℝ) ^ ((FLT_exp prec emin M) + prec - 1) ≤ |x| := by
+  have hcore : (beta : ℝ) ^ ((FLT_exp emin prec M) + prec - 1) ≤ |x| := by
     -- Case analysis on which branch of the max defines FLT_exp
     by_cases hcase : emin ≤ M - prec
     · -- Normal range: fexp M = M - prec, so exponent reduces to M - 1
-      have hfexp_eq : FLT_exp prec emin M = M - prec := by
+      have hfexp_eq : FLT_exp emin prec M = M - prec := by
         simpa [FLT_exp, max_eq_left hcase]
       -- From `mag` lower bound: β^(M - 1) ≤ |x|
       have hcall :=
@@ -922,20 +918,20 @@ theorem ulp_FLT_le (beta : Int) [ValidRadix beta] (x : ℝ)
       simpa [hfexp_eq, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
         using hM_lb
     · -- Subnormal range: fexp M = emin, so exponent reduces to emin + prec - 1
-      have hfexp_eq : FLT_exp prec emin M = emin := by
+      have hfexp_eq : FLT_exp emin prec M = emin := by
         have : M - prec ≤ emin := le_of_not_ge hcase
         simpa [FLT_exp, max_eq_right this]
       -- Use the given lower bound
       simpa [hfexp_eq, sub_eq_add_neg] using hx_lb
   -- Put everything together: multiply by the positive factor β^(1 - prec)
   have hfac_nonneg : 0 ≤ (beta : ℝ) ^ (1 - prec) := le_of_lt (zpow_pos hbposR _)
-  have : (beta : ℝ) ^ (FLT_exp prec emin M)
+  have : (beta : ℝ) ^ (FLT_exp emin prec M)
             ≤ |x| * (beta : ℝ) ^ (1 - prec) := by
     -- Rewrite the left-hand side using `hsplit` and multiply the core bound
     have := mul_le_mul_of_nonneg_right hcore hfac_nonneg
     simpa [hsplit, mul_comm, mul_left_comm, mul_assoc, sub_eq_add_neg]
       using this
-  have hout : (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x)
+  have hout : (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x)
                 ≤ |x| * (beta : ℝ) ^ (1 - prec) := by
     rw [hulp_run]
     exact this
@@ -947,7 +943,7 @@ Theorem ulp_FLT_gt:
   forall x, (Rabs x * bpow (-prec) < ulp beta FLT_exp x)%R.
 -/
 theorem ulp_FLT_gt (beta : Int) [ValidRadix beta] (x : ℝ) :
-    |x| * (beta : ℝ) ^ (-prec) < FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x := by
+    |x| * (beta : ℝ) ^ (-prec) < FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x := by
   classical
   have hβ : 1 < beta := ValidRadix.valid
   -- Basic positivity facts from 1 < beta
@@ -958,12 +954,12 @@ theorem ulp_FLT_gt (beta : Int) [ValidRadix beta] (x : ℝ) :
   by_cases hx : x = 0
   · -- Zero case: ulp equals β^emin and the left-hand side is 0
     have hulp0 :
-        (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0) = (beta : ℝ) ^ emin := by
+        (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0) = (beta : ℝ) ^ emin := by
       -- Use the dedicated zero lemma
       exact ulp_FLT_0 (prec := prec) (emin := emin) (beta := beta)
     -- Show 0 ≤ β^emin using positivity of the base
     have hpow_pos : 0 < (beta : ℝ) ^ emin := zpow_pos hbposR _
-    have : |x| * (beta : ℝ) ^ (-prec) < (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) := by
+    have : |x| * (beta : ℝ) ^ (-prec) < (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) := by
       -- Left-hand side is 0; right-hand side is strictly positive
       have hpow_nonneg : 0 ≤ (beta : ℝ) ^ emin := le_of_lt hpow_pos
       simp only [hx, abs_zero, zero_mul]
@@ -974,16 +970,16 @@ theorem ulp_FLT_gt (beta : Int) [ValidRadix beta] (x : ℝ) :
     have hx_ne : x ≠ 0 := hx
     -- Evaluate cexp on x
     have hcexp_run :
-        (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)
-          = FLT_exp prec emin ((FloatSpec.Core.Raux.mag beta x)) := by
+        (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)
+          = FLT_exp emin prec ((FloatSpec.Core.Raux.mag beta x)) := by
       unfold FloatSpec.Core.Generic_fmt.cexp
       simp [FloatSpec.Core.Raux.mag]
     -- Evaluate ulp on a nonzero input
     have hulp_run :
-        (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x)
-          = (beta : ℝ) ^ ((FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)) := by
+        (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x)
+          = (beta : ℝ) ^ ((FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)) := by
       -- Use the generic `ulp_neq_0` lemma
-      have h := (FloatSpec.Core.Ulp.ulp_neq_0 (beta := beta) (fexp := FLT_exp prec emin) x hx_ne)
+      have h := (FloatSpec.Core.Ulp.ulp_neq_0 (beta := beta) (fexp := FLT_exp emin prec) x hx_ne)
       simpa [Id.run, bind, pure] using h
     -- Abbreviation: M = mag beta x
     set M : Int := (FloatSpec.Core.Raux.mag beta x) with hM
@@ -1053,10 +1049,10 @@ theorem ulp_FLT_gt (beta : Int) [ValidRadix beta] (x : ℝ) :
           exact hLeq.trans hMcast
         exact (ne_of_lt (Int.lt_floor_add_one L)) hfloor_eq)
     -- Step 2: β^(M - prec) ≤ β^(FLT_exp M)
-    have hmono_pow : (beta : ℝ) ^ (M - prec) ≤ (beta : ℝ) ^ (FLT_exp prec emin M) := by
+    have hmono_pow : (beta : ℝ) ^ (M - prec) ≤ (beta : ℝ) ^ (FLT_exp emin prec M) := by
       -- Monotonicity of zpow on nonnegative bases
       have hb_ge1 : (1 : ℝ) ≤ (beta : ℝ) := by exact_mod_cast (le_of_lt hβ)
-      have hle_exp : M - prec ≤ FLT_exp prec emin M := by
+      have hle_exp : M - prec ≤ FLT_exp emin prec M := by
         -- Since FLT_exp M = max (M - prec) emin
         simpa [FLT_exp] using (le_max_left (M - prec) emin)
       exact zpow_le_zpow_right₀ hb_ge1 hle_exp
@@ -1070,11 +1066,11 @@ theorem ulp_FLT_gt (beta : Int) [ValidRadix beta] (x : ℝ) :
       simpa [sub_eq_add_neg, zpow_add₀ (ne_of_gt hbposR)] using hmul
     -- Combine with Step 2 and rewrite ulp on the right-hand side
     have : |x| * (beta : ℝ) ^ (-prec)
-            < (beta : ℝ) ^ (FLT_exp prec emin M) :=
+            < (beta : ℝ) ^ (FLT_exp emin prec M) :=
       lt_of_lt_of_le hscaled hmono_pow
     -- Transport along the `cexp` and `ulp` evaluations computed above
     have : |x| * (beta : ℝ) ^ (-prec)
-            < (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) := by
+            < (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) := by
       rw [hulp_run, hcexp_run]
       exact this
     exact this
@@ -1093,8 +1089,8 @@ omit [Prec_gt_0 prec] in
 theorem ulp_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     (hx_ne : x ≠ 0) (hMx_lb : emin + prec ≤ FloatSpec.Core.Raux.mag beta x)
     (hshift : emin + prec - FloatSpec.Core.Raux.mag beta x ≤ e) :
-    FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) =
-      FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+    FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) =
+      FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   -- Basic facts about the base and the scaled input
@@ -1109,27 +1105,27 @@ theorem ulp_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
   set N : Int := (FloatSpec.Core.Raux.mag beta (x * (beta : ℝ) ^ e)) with hN
   -- Evaluate ulp on both sides (nonzero branch)
   have hcexp_x :
-      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x)
-        = FLT_exp prec emin M := by
+      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x)
+        = FLT_exp emin prec M := by
     unfold FloatSpec.Core.Generic_fmt.cexp
     simp [FloatSpec.Core.Raux.mag, hM]
   have hcexp_y :
-      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-        = FLT_exp prec emin N := by
+      (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+        = FLT_exp emin prec N := by
     unfold FloatSpec.Core.Generic_fmt.cexp
     simp [FloatSpec.Core.Raux.mag, hN]
   have hulp_x :
-      (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x)
-        = (beta : ℝ) ^ (FLT_exp prec emin M) := by
+      (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x)
+        = (beta : ℝ) ^ (FLT_exp emin prec M) := by
     unfold FloatSpec.Core.Ulp.ulp
-    have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x = FLT_exp prec emin M := by
+    have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x = FLT_exp emin prec M := by
       exact hcexp_x
     simp [hx_ne, hcexp_eq]
   have hulp_y :
-      (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-        = (beta : ℝ) ^ (FLT_exp prec emin N) := by
+      (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+        = (beta : ℝ) ^ (FLT_exp emin prec N) := by
     unfold FloatSpec.Core.Ulp.ulp
-    have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) = FLT_exp prec emin N := by
+    have hcexp_eq : FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) = FLT_exp emin prec N := by
       exact hcexp_y
     simp [hy_ne, hcexp_eq]
   -- Relate magnitudes under scaling directly: N = M + e
@@ -1215,21 +1211,21 @@ theorem ulp_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     have := sub_le_sub_right this prec
     simpa [hN_eq, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
   -- Compute the exponents
-  have hExp_y : FLT_exp prec emin N = N - prec := by simpa [FLT_exp, max_eq_left hN_large]
-  have hExp_x : FLT_exp prec emin M = M - prec := by simpa [FLT_exp, max_eq_left hM_large]
+  have hExp_y : FLT_exp emin prec N = N - prec := by simpa [FLT_exp, max_eq_left hN_large]
+  have hExp_x : FLT_exp emin prec M = M - prec := by simpa [FLT_exp, max_eq_left hM_large]
   -- Conclude by rewriting powers and using zpow_add₀
-  have : (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-            = (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) * (beta : ℝ) ^ e := by
+  have : (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+            = (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) * (beta : ℝ) ^ e := by
     -- Express both sides in terms of powers of β and use exponent arithmetic.
-    have hExp_eq : FLT_exp prec emin N = (FLT_exp prec emin M) + e := by
+    have hExp_eq : FLT_exp emin prec N = (FLT_exp emin prec M) + e := by
       -- Rewrite both exponents to linear forms and use N = M + e
       have : N - prec = (M - prec) + e := by
         simpa [hN_eq, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
       simpa [hExp_y, hExp_x] using this
     -- (β^ (a + e)) = (β^a) * (β^e)
-    have hzadd := zpow_add₀ hbne (FLT_exp prec emin M) e
+    have hzadd := zpow_add₀ hbne (FLT_exp emin prec M) e
     -- Put everything together and rewrite ulp runs
-    have hpow_eq : (beta : ℝ) ^ (FLT_exp prec emin N) = (beta : ℝ) ^ (FLT_exp prec emin M) * (beta : ℝ) ^ e := by
+    have hpow_eq : (beta : ℝ) ^ (FLT_exp emin prec N) = (beta : ℝ) ^ (FLT_exp emin prec M) * (beta : ℝ) ^ e := by
       rw [hExp_eq, hzadd]
     rw [hulp_y, hulp_x]
     exact hpow_eq
@@ -1239,7 +1235,7 @@ end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -1254,13 +1250,13 @@ omit [Prec_gt_0 prec] in
 @[flocq_source "src/Core/FLT.v" 207 "round_FLT_FLX"]
 theorem round_FLT_FLX (beta : Int) [ValidRadix beta] (rnd : ℝ → Int) (x : ℝ) :
     (beta : ℝ) ^ (emin + prec - 1) ≤ |x| →
-      round_to_generic (beta := beta) (fexp := FLT_exp prec emin) (mode := rnd) x =
+      round_to_generic (beta := beta) (fexp := FLT_exp emin prec) (mode := rnd) x =
       round_to_generic (beta := beta) (fexp := FLX.FLX_exp prec) (mode := rnd) x := by
   intro hx
   have hmag : emin + prec ≤ FloatSpec.Core.Raux.mag beta x :=
     FloatSpec.Core.Raux.mag_ge_bpow beta x (emin + prec) ValidRadix.valid hx
   have hexp :
-      FLT_exp prec emin (FloatSpec.Core.Raux.mag beta x) =
+      FLT_exp emin prec (FloatSpec.Core.Raux.mag beta x) =
         FLX.FLX_exp prec (FloatSpec.Core.Raux.mag beta x) := by
     simp only [FLT_exp, FLX.FLX_exp]
     rw [max_eq_left]
@@ -1274,7 +1270,7 @@ end FloatSpec.Core.FLT
 
 namespace FloatSpec.Core.FLT
 
-variable (prec emin : Int) [Prec_gt_0 prec]
+variable (emin prec : Int) [Prec_gt_0 prec]
 
 /-
 Coq (FLT.v):
@@ -1290,8 +1286,8 @@ omit [Prec_gt_0 prec] in
 theorem succ_FLT_exact_shift_pos (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     (hx_pos : 0 < x) (hMx_lb : emin + prec ≤ FloatSpec.Core.Raux.mag beta x)
     (hshift : emin + prec - FloatSpec.Core.Raux.mag beta x ≤ e) :
-    FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) =
-      FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+    FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) =
+      FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
   classical
   have hβ : 1 < beta := ValidRadix.valid
   -- Basic positivity facts from beta > 1
@@ -1308,23 +1304,23 @@ theorem succ_FLT_exact_shift_pos (beta : Int) [ValidRadix beta] (x : ℝ) (e : I
   have hMx_lb : emin + prec ≤ M := by simpa [M] using hMx_lb
   have hshift : emin + prec - M ≤ e := by simpa [M] using hshift
   -- Evaluate `succ` in the positive branch and use the ULP scaling lemma
-  have hsucc_y_run : (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-                      = x * (beta : ℝ) ^ e + (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e)) := by
+  have hsucc_y_run : (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+                      = x * (beta : ℝ) ^ e + (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e)) := by
     unfold FloatSpec.Core.Ulp.succ
     simp [hy_nonneg]
-  have hsucc_x_run : (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) x)
-                      = x + (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) := by
+  have hsucc_x_run : (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) x)
+                      = x + (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) := by
     unfold FloatSpec.Core.Ulp.succ
     simp [hx_nonneg]
   -- Apply ULP exact shift to relate ulp at x and at the scaled input
   have hulp_shift :
-      (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-        = (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) * (beta : ℝ) ^ e := by
+      (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+        = (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) * (beta : ℝ) ^ e := by
     exact ulp_FLT_exact_shift (prec := prec) (emin := emin) beta x e
       (ne_of_gt hx_pos) hMx_lb hshift
   -- Combine the two real equalities.
-  have hsucc_run_eq : (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-            = ((FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) x)) * (beta : ℝ) ^ e := by
+  have hsucc_run_eq : (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+            = ((FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) x)) * (beta : ℝ) ^ e := by
     -- Expand both sides using the `succ` evaluations and the ULP shift
     rw [hsucc_y_run, hsucc_x_run, hulp_shift]
     ring
@@ -1344,8 +1340,8 @@ omit [Prec_gt_0 prec] in
 private theorem pred_FLT_exact_shift_pos_aux (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     (hx_pos : 0 < x) (hMx_lb1 : emin + prec + 1 ≤ FloatSpec.Core.Raux.mag beta x)
     (hshift1 : emin + prec - FloatSpec.Core.Raux.mag beta x + 1 ≤ e) :
-    FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) =
-      FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+    FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) =
+      FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   have hbposℤ : (0 : Int) < beta := lt_trans Int.zero_lt_one hβ
@@ -1420,13 +1416,13 @@ private theorem pred_FLT_exact_shift_pos_aux (beta : Int) [ValidRadix beta] (x :
       ring
     exact this
   have hpred_y_pos :
-      FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) y =
-        FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) y := by
+      FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) y =
+        FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) y := by
     have hneg : ¬ 0 ≤ -y := by linarith
     simp only [FloatSpec.Core.Ulp.pred, FloatSpec.Core.Ulp.succ, hneg, ite_false, neg_neg]
   have hpred_x_pos :
-      FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x =
-        FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x := by
+      FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x =
+        FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x := by
     have hneg : ¬ 0 ≤ -x := by linarith
     simp only [FloatSpec.Core.Ulp.pred, FloatSpec.Core.Ulp.succ, hneg, ite_false, neg_neg]
   have hMx_lb : emin + prec ≤ FloatSpec.Core.Raux.mag beta x := by
@@ -1460,87 +1456,87 @@ private theorem pred_FLT_exact_shift_pos_aux (beta : Int) [ValidRadix beta] (x :
         _ = (beta : ℝ) ^ (M - 1) * (beta : ℝ) ^ e := by rw [zpow_add₀ hbne]
     exact mul_right_cancel₀ hpow_ne hmul
   have hrunEq :
-      FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) y =
-        FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+      FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) y =
+        FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
     by_cases hxB : x = (beta : ℝ) ^ (M - 1)
     · have hyB : y = (beta : ℝ) ^ (N - 1) := hboundary_y_of_x hxB
       have hpredpos_x :
-          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x =
-            x - (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) := by
+          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x =
+            x - (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) := by
         have hxB' : x = (beta : ℝ) ^ (FloatSpec.Core.Raux.mag beta x - 1) := by
           simpa [← hM] using hxB
         unfold FloatSpec.Core.Ulp.pred_pos
         rw [ite_eq_left hxB']
       have hpredpos_y :
-          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) y =
-            y - (beta : ℝ) ^ (FLT_exp prec emin (N - 1)) := by
+          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) y =
+            y - (beta : ℝ) ^ (FLT_exp emin prec (N - 1)) := by
         have hyB' : y = (beta : ℝ) ^ (FloatSpec.Core.Raux.mag beta y - 1) := by
           simpa [← hN] using hyB
         unfold FloatSpec.Core.Ulp.pred_pos
         rw [ite_eq_left hyB']
       have hM_prev_large : emin ≤ M - 1 - prec := by omega
       have hN_prev_large : emin ≤ N - 1 - prec := by omega
-      have hExp_x : FLT_exp prec emin (M - 1) = M - 1 - prec := by
+      have hExp_x : FLT_exp emin prec (M - 1) = M - 1 - prec := by
         simpa [FLT_exp, max_eq_left hM_prev_large]
-      have hExp_y : FLT_exp prec emin (N - 1) = N - 1 - prec := by
+      have hExp_y : FLT_exp emin prec (N - 1) = N - 1 - prec := by
         simpa [FLT_exp, max_eq_left hN_prev_large]
-      have hExp : FLT_exp prec emin (N - 1) = FLT_exp prec emin (M - 1) + e := by
+      have hExp : FLT_exp emin prec (N - 1) = FLT_exp emin prec (M - 1) + e := by
         have : N - 1 - prec = (M - 1 - prec) + e := by omega
         simpa [hExp_y, hExp_x] using this
       have hpow_shift :
-          (beta : ℝ) ^ (FLT_exp prec emin (N - 1)) =
-            (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) * (beta : ℝ) ^ e := by
+          (beta : ℝ) ^ (FLT_exp emin prec (N - 1)) =
+            (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) * (beta : ℝ) ^ e := by
         have := congrArg (fun t : Int => (beta : ℝ) ^ t) hExp
         simpa [zpow_add₀ hbne] using this
       calc
-        FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) y
-            = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) y := hpred_y_pos
-        _ = y - (beta : ℝ) ^ (FLT_exp prec emin (N - 1)) := hpredpos_y
-        _ = (x - (beta : ℝ) ^ (FLT_exp prec emin (M - 1))) * (beta : ℝ) ^ e := by
+        FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) y
+            = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) y := hpred_y_pos
+        _ = y - (beta : ℝ) ^ (FLT_exp emin prec (N - 1)) := hpredpos_y
+        _ = (x - (beta : ℝ) ^ (FLT_exp emin prec (M - 1))) * (beta : ℝ) ^ e := by
               rw [hy, hpow_shift]
               ring
-        _ = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+        _ = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
               rw [hpredpos_x]
-        _ = FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+        _ = FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
               rw [hpred_x_pos]
     · have hyB_not : y ≠ (beta : ℝ) ^ (N - 1) := by
         intro hyB
         exact hxB (hboundary_x_of_y hyB)
       have hpredpos_x :
-          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x =
-            x - FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x := by
+          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x =
+            x - FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x := by
         have hxB' : x ≠ (beta : ℝ) ^ (FloatSpec.Core.Raux.mag beta x - 1) := by
           intro h
           exact hxB (by simpa [← hM] using h)
         unfold FloatSpec.Core.Ulp.pred_pos
         rw [ite_eq_right hxB']
       have hpredpos_y :
-          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) y =
-            y - FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) y := by
+          FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) y =
+            y - FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) y := by
         have hyB_not' : y ≠ (beta : ℝ) ^ (FloatSpec.Core.Raux.mag beta y - 1) := by
           intro h
           exact hyB_not (by simpa [← hN] using h)
         unfold FloatSpec.Core.Ulp.pred_pos
         rw [ite_eq_right hyB_not']
       have hulp_shift :
-          FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) y =
-            FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+          FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) y =
+            FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
         simpa [hy] using ulp_FLT_exact_shift (prec := prec) (emin := emin)
           beta x e hx_ne hMx_lb hshift
       calc
-        FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) y
-            = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) y := hpred_y_pos
-        _ = y - FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) y := hpredpos_y
-        _ = (x - FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) * (beta : ℝ) ^ e := by
+        FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) y
+            = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) y := hpred_y_pos
+        _ = y - FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) y := hpredpos_y
+        _ = (x - FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) * (beta : ℝ) ^ e := by
               rw [hy, hulp_shift]
               ring
-        _ = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+        _ = FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
               rw [hpredpos_x]
-        _ = FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+        _ = FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
               rw [hpred_x_pos]
   have hrunEq' :
-      FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) =
-        FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+      FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) =
+        FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
     simpa [hy] using hrunEq
   exact hrunEq'
 
@@ -1552,8 +1548,8 @@ omit [Prec_gt_0 prec] in
 theorem succ_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     (hx_ne : x ≠ 0) (hMx_lb1 : emin + prec + 1 ≤ FloatSpec.Core.Raux.mag beta x)
     (hshift1 : emin + prec - FloatSpec.Core.Raux.mag beta x + 1 ≤ e) :
-    FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) =
-      FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+    FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) =
+      FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   -- Split on the sign of x
@@ -1571,8 +1567,8 @@ theorem succ_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     have hxneg_pos : 0 < -x := by exact neg_pos.mpr hxlt
     -- We will prove: pred((-x) * β^e) = pred(-x) * β^e and transfer via `pred`/`succ` relation
     have hpred_pos_shift :
-        (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) ((-x) * (beta : ℝ) ^ e))
-          = (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (-x)) * (beta : ℝ) ^ e := by
+        (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) ((-x) * (beta : ℝ) ^ e))
+          = (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (-x)) * (beta : ℝ) ^ e := by
       -- mag(-x) = mag(x), so hypotheses carry over
       have hmag_eq : FloatSpec.Core.Raux.mag beta (-x) = FloatSpec.Core.Raux.mag beta x := by
         have hxne : x ≠ 0 := ne_of_lt hxlt
@@ -1585,15 +1581,15 @@ theorem succ_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
       have := pred_FLT_exact_shift_pos_aux (prec := prec) (emin := emin) (beta := beta) (-x) e hpos_pre.2.1 hpos_pre.2.2.1 hpos_pre.2.2.2
       exact this
     -- succ z = - pred (-z)
-    have hsucc_y : (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-                    = - (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (-(x * (beta : ℝ) ^ e))) := by
+    have hsucc_y : (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+                    = - (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (-(x * (beta : ℝ) ^ e))) := by
       simp [FloatSpec.Core.Ulp.pred]
-    have hsucc_x : (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) x)
-                    = - (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (-x)) := by
+    have hsucc_x : (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) x)
+                    = - (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (-x)) := by
       simp [FloatSpec.Core.Ulp.pred]
     -- Now combine via the positive pred-shift on -x and cancel the negations
-    have : (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-              = ((FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) x)) * (beta : ℝ) ^ e := by
+    have : (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+              = ((FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) x)) * (beta : ℝ) ^ e := by
       -- Key step: -(x * β^e) = (-x) * β^e
       have hneg_factor : -(x * (beta : ℝ) ^ e) = (-x) * (beta : ℝ) ^ e := by ring
       rw [hsucc_y, hneg_factor, hpred_pos_shift, hsucc_x]
@@ -1614,8 +1610,8 @@ omit [Prec_gt_0 prec] in
 theorem pred_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     (hx_ne : x ≠ 0) (hMx_lb1 : emin + prec + 1 ≤ FloatSpec.Core.Raux.mag beta x)
     (hshift1 : emin + prec - FloatSpec.Core.Raux.mag beta x + 1 ≤ e) :
-    FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e) =
-      FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x * (beta : ℝ) ^ e := by
+    FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e) =
+      FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x * (beta : ℝ) ^ e := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   -- Split on the sign of x
@@ -1633,12 +1629,12 @@ theorem pred_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
     have hxneg_pos : 0 < -x := by exact neg_pos.mpr hxlt
     -- pred (x*β^e) = - succ (-(x*β^e)) and pred x = - succ (-x)
     have hpred_y_eq :
-        (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-          = - (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (-(x * (beta : ℝ) ^ e))) := by
+        (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+          = - (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (-(x * (beta : ℝ) ^ e))) := by
       simp [FloatSpec.Core.Ulp.pred]
     have hpred_x_eq :
-        (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x)
-          = - (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (-x)) := by
+        (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x)
+          = - (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (-x)) := by
       simp [FloatSpec.Core.Ulp.pred]
     -- Apply the positive succ-shift lemma to `-x`
     have hxne : x ≠ 0 := hx_ne
@@ -1650,13 +1646,13 @@ theorem pred_FLT_exact_shift (beta : Int) [ValidRadix beta] (x : ℝ) (e : Int)
       rw [hmag_eq]
       exact ⟨hxneg_pos, by omega, by omega⟩
     have hsucc_pos :
-        (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) ((-x) * (beta : ℝ) ^ e))
-          = (FloatSpec.Core.Ulp.succ beta (FLT_exp prec emin) (-x)) * (beta : ℝ) ^ e := by
+        (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) ((-x) * (beta : ℝ) ^ e))
+          = (FloatSpec.Core.Ulp.succ beta (FLT_exp emin prec) (-x)) * (beta : ℝ) ^ e := by
       have := succ_FLT_exact_shift_pos (prec := prec) (emin := emin) (beta := beta) (-x) e hpos_pre.1 hpos_pre.2.1 hpos_pre.2.2
       exact this
     -- Combine and cancel the negations
-    have : (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) (x * (beta : ℝ) ^ e))
-              = (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) * (beta : ℝ) ^ e := by
+    have : (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) (x * (beta : ℝ) ^ e))
+              = (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) * (beta : ℝ) ^ e := by
       -- Key step: -(x * β^e) = (-x) * β^e
       have hneg_factor : -(x * (beta : ℝ) ^ e) = (-x) * (beta : ℝ) ^ e := by ring
       rw [hpred_y_eq, hneg_factor, hsucc_pos, hpred_x_eq]
@@ -1673,48 +1669,48 @@ Theorem ulp_FLT_pred_pos:
   (x = bpow (mag beta x - 1) /\\ ulp beta FLT_exp (pred beta FLT_exp x) = (ulp beta FLT_exp x / IZR beta)%R).
 -/
 theorem ulp_FLT_pred_pos (beta : Int) [ValidRadix beta] (x : ℝ)
-    (Fx : FloatSpec.Core.Generic_fmt.generic_format beta (FLT_exp prec emin) x)
+    (Fx : FloatSpec.Core.Generic_fmt.generic_format beta (FLT_exp emin prec) x)
     (hx0 : 0 ≤ x) :
-    FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) =
-        FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x ∨
+    FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) =
+        FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x ∨
       (x = (beta : ℝ) ^ ((FloatSpec.Core.Raux.mag beta x) - 1) ∧
-        FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) =
-          FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x / (beta : ℝ)) := by
+        FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) =
+          FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x / (beta : ℝ)) := by
   have hβ : 1 < beta := ValidRadix.valid
   classical
   -- Notation for predecessor and both ULPs (run-level equalities)
-  set p : ℝ := (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) with hp
-  set up : ℝ := (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) p) with hup
-  set ux : ℝ := (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x) with hux
+  set p : ℝ := (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) with hp
+  set up : ℝ := (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) p) with hup
+  set ux : ℝ := (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x) with hux
   -- Split on x = 0
   by_cases hxz : x = 0
   · -- At x = 0, use pred_0 and ulp symmetry to reduce to ulp(ulp 0) = ulp 0
     have hpred0_run :
-        (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) 0)
-          = - (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0) := by
+        (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) 0)
+          = - (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0) := by
       -- Evaluate pred at 0 via `pred_0`
-      have := FloatSpec.Core.Ulp.pred_0 (beta := beta) (fexp := FLT_exp prec emin)
+      have := FloatSpec.Core.Ulp.pred_0 (beta := beta) (fexp := FLT_exp emin prec)
       simpa [Id.run, bind, pure]
         using this
-    have hpred0 : p = - (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0) := by
+    have hpred0 : p = - (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0) := by
       -- Rewrite p := (pred x).run and substitute x = 0
-      have : p = (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) 0) := by
+      have : p = (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) 0) := by
         simpa [hp, hxz]
       simpa [this]
         using hpred0_run
-    have hsym : (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) p)
-                = (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) ((FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0))) := by
+    have hsym : (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) p)
+                = (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) ((FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0))) := by
       -- ulp(-y) = ulp(y); rewrite p via hpred0
-      have := FloatSpec.Core.Ulp.ulp_opp (beta := beta) (fexp := FLT_exp prec emin) ((FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0))
+      have := FloatSpec.Core.Ulp.ulp_opp (beta := beta) (fexp := FLT_exp emin prec) ((FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0))
       -- Rewrite with `ulp_opp`
       simpa [Id.run, bind, pure, hpred0, hup]
         using this
     -- Compute ulp at 0 under FLT and then ulp at that value using the small‑regime lemma
-    have hulp0 : (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0) = (beta : ℝ) ^ emin :=
+    have hulp0 : (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0) = (beta : ℝ) ^ emin :=
       -- Use the dedicated FLT lemma for ulp at zero
       ulp_FLT_0 (prec := prec) (emin := emin) (beta := beta)
     -- Since prec > 0 and 1 < beta, we have (β : ℝ)^emin < (β : ℝ)^(emin + prec)
-    have hx_lt : |(FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0)|
+    have hx_lt : |(FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0)|
                   < (beta : ℝ) ^ (emin + prec) := by
       -- Rewrite absolute value and use base positivity
       have hbposℤ : (0 : Int) < beta := lt_trans Int.zero_lt_one hβ
@@ -1729,10 +1725,10 @@ theorem ulp_FLT_pred_pos (beta : Int) [ValidRadix beta] (x : ℝ)
       rw [hulp0, abs_of_nonneg (le_of_lt (zpow_pos hbposR _))]
       exact this
     -- Apply the small‑regime ULP lemma at x = ulp 0 to show `ulp (ulp 0) = β^emin = ulp 0`.
-    have hulp_of_ulp0 : (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) ((FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0)))
+    have hulp_of_ulp0 : (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) ((FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0)))
                         = (beta : ℝ) ^ emin := by
       exact ulp_FLT_small (prec := prec) (emin := emin) (beta := beta)
-              (x := (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) 0)) hx_lt
+              (x := (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) 0)) hx_lt
     -- Conclude: up = ulp(ulp 0) = β^emin and ux = ulp 0 = β^emin
     have hux0 : ux = (beta : ℝ) ^ emin := by simpa [hux, hxz, hulp0]
     have hup0 : up = (beta : ℝ) ^ emin := by
@@ -1744,11 +1740,11 @@ theorem ulp_FLT_pred_pos (beta : Int) [ValidRadix beta] (x : ℝ)
     simpa [up, ux] using hdisj
   · -- x > 0: follow the FLT proof split between the small regime and binade boundaries.
     have hxpos : 0 < x := lt_of_le_of_ne hx0 (Ne.symm hxz)
-    have hsum : (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x)
-                  + (FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin)
-                      ((FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x)))
+    have hsum : (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x)
+                  + (FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec)
+                      ((FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x)))
                   = x := by
-      have := FloatSpec.Core.Ulp.pred_plus_ulp (beta := beta) (fexp := FLT_exp prec emin)
+      have := FloatSpec.Core.Ulp.pred_plus_ulp (beta := beta) (fexp := FLT_exp emin prec)
                     (x := x) (hx := hxpos) (Fx := Fx)
       simpa [Id.run, bind, pure]
         using (this hβ)
@@ -1770,53 +1766,53 @@ theorem ulp_FLT_pred_pos (beta : Int) [ValidRadix beta] (x : ℝ)
         have hM_large : emin ≤ M - prec := by omega
         have hM_prev_large : emin ≤ M - 1 - prec := by omega
         have hpred_pos :
-            FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x =
-              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x := by
-          have h := FloatSpec.Core.Ulp.pred_eq_pos (beta := beta) (fexp := FLT_exp prec emin)
+            FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x =
+              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x := by
+          have h := FloatSpec.Core.Ulp.pred_eq_pos (beta := beta) (fexp := FLT_exp emin prec)
               (x := x) (hx := hx0)
           simpa [Id.run, bind, pure] using h
         have hpred_boundary :
-            FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x =
-              x - (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) := by
+            FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x =
+              x - (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) := by
           have hxB' : x = (beta : ℝ) ^ (FloatSpec.Core.Raux.mag beta x - 1) := by
             simpa [← hM] using hxB_M
           have hpos :
-              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x =
-                x - (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) := by
+              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x =
+                x - (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) := by
             unfold FloatSpec.Core.Ulp.pred_pos
             rw [ite_eq_left hxB']
           exact hpred_pos.trans hpos
         have hup_step :
-            FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin)
-                (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x)
-              = (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) := by
+            FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec)
+                (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x)
+              = (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) := by
           have h' := hsum
           rw [hpred_boundary] at h'
           linarith
         have hux_pow :
-            FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x =
-              (beta : ℝ) ^ (FLT_exp prec emin M) := by
-          have h := FloatSpec.Core.Ulp.ulp_neq_0 (beta := beta) (fexp := FLT_exp prec emin)
+            FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x =
+              (beta : ℝ) ^ (FLT_exp emin prec M) := by
+          have h := FloatSpec.Core.Ulp.ulp_neq_0 (beta := beta) (fexp := FLT_exp emin prec)
               x (ne_of_gt hxpos)
           have hrun := h
           have hcexp :
-              FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp prec emin) x =
-                FLT_exp prec emin M := by
+              FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x =
+                FLT_exp emin prec M := by
             unfold FloatSpec.Core.Generic_fmt.cexp
             simp [FloatSpec.Core.Raux.mag, hM]
           simpa [Id.run, bind, pure, hcexp] using hrun
-        have hExp_M : FLT_exp prec emin M = M - prec := by
+        have hExp_M : FLT_exp emin prec M = M - prec := by
           simpa [FLT_exp, max_eq_left hM_large]
-        have hExp_prev : FLT_exp prec emin (M - 1) = M - 1 - prec := by
+        have hExp_prev : FLT_exp emin prec (M - 1) = M - 1 - prec := by
           simpa [FLT_exp, max_eq_left hM_prev_large]
-        have hExp_step : FLT_exp prec emin M = FLT_exp prec emin (M - 1) + 1 := by
+        have hExp_step : FLT_exp emin prec M = FLT_exp emin prec (M - 1) + 1 := by
           omega
         have hpow_step :
-            (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) =
-              (beta : ℝ) ^ (FLT_exp prec emin M) / (beta : ℝ) := by
+            (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) =
+              (beta : ℝ) ^ (FLT_exp emin prec M) / (beta : ℝ) := by
           have hadd :
-              (beta : ℝ) ^ (FLT_exp prec emin M) =
-                (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) * (beta : ℝ) := by
+              (beta : ℝ) ^ (FLT_exp emin prec M) =
+                (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) * (beta : ℝ) := by
             have := congrArg (fun t : Int => (beta : ℝ) ^ t) hExp_step
             simpa [zpow_add₀ hbne] using this
           field_simp [hbne]
@@ -1824,35 +1820,35 @@ theorem ulp_FLT_pred_pos (beta : Int) [ValidRadix beta] (x : ℝ)
         have hright :
             x = (beta : ℝ) ^ (FloatSpec.Core.Raux.mag beta x - 1) ∧ up = ux / (beta : ℝ) := by
           refine ⟨hxB, ?_⟩
-          have hup_pow : up = (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) := by
+          have hup_pow : up = (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) := by
             calc
-              up = FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) p := hup
-              _ = FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin)
-                    (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) := by rw [hp]
-              _ = (beta : ℝ) ^ (FLT_exp prec emin (M - 1)) := hup_step
-          have hux_pow' : ux = (beta : ℝ) ^ (FLT_exp prec emin M) := hux.trans hux_pow
+              up = FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) p := hup
+              _ = FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec)
+                    (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) := by rw [hp]
+              _ = (beta : ℝ) ^ (FLT_exp emin prec (M - 1)) := hup_step
+          have hux_pow' : ux = (beta : ℝ) ^ (FLT_exp emin prec M) := hux.trans hux_pow
           simpa [hup_pow, hux_pow', hpow_step]
         have hdisj : (up = ux) ∨ (x = (beta : ℝ) ^ ((FloatSpec.Core.Raux.mag beta x) - 1) ∧ up = ux / (beta : ℝ)) :=
           Or.inr hright
         simpa [up, ux] using hdisj
       · have hpred_pos :
-            FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x =
-              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x := by
-          have h := FloatSpec.Core.Ulp.pred_eq_pos (beta := beta) (fexp := FLT_exp prec emin)
+            FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x =
+              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x := by
+          have h := FloatSpec.Core.Ulp.pred_eq_pos (beta := beta) (fexp := FLT_exp emin prec)
               (x := x) (hx := hx0)
           simpa [Id.run, bind, pure] using h
         have hpred_run :
-            FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x =
-              x - FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x := by
+            FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x =
+              x - FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x := by
           have hpos :
-              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp prec emin) x =
-                x - FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x := by
+              FloatSpec.Core.Ulp.pred_pos beta (FLT_exp emin prec) x =
+                x - FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x := by
             unfold FloatSpec.Core.Ulp.pred_pos
             rw [ite_eq_right hxB]
           exact hpred_pos.trans hpos
-        have heq : FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin)
-              (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x)
-            = FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x := by
+        have heq : FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec)
+              (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x)
+            = FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x := by
           have h' := hsum
           rw [hpred_run] at h'
           linarith
@@ -1862,29 +1858,29 @@ theorem ulp_FLT_pred_pos (beta : Int) [ValidRadix beta] (x : ℝ)
         simpa [up, ux] using hdisj
     · have hx_small : x < T := lt_of_not_ge hlarge
       have hpred_lt_T :
-          FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x < T := by
-        have htrip := FloatSpec.Core.Ulp.pred_lt_le (beta := beta) (fexp := FLT_exp prec emin)
+          FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x < T := by
+        have htrip := FloatSpec.Core.Ulp.pred_lt_le (beta := beta) (fexp := FLT_exp emin prec)
             (x := x) (y := T) (hx := ne_of_gt hxpos) (hxy := le_of_lt hx_small)
         simpa [Id.run, bind, pure] using htrip
       have hpred_nonneg :
-          0 ≤ FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x := by
-        have F0 : FloatSpec.Core.Generic_fmt.generic_format beta (FLT_exp prec emin) 0 :=
-          FloatSpec.Core.Generic_fmt.generic_format_0 (beta := beta) (fexp := FLT_exp prec emin)
-        have htrip := FloatSpec.Core.Ulp.pred_ge_gt (beta := beta) (fexp := FLT_exp prec emin)
+          0 ≤ FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x := by
+        have F0 : FloatSpec.Core.Generic_fmt.generic_format beta (FLT_exp emin prec) 0 :=
+          FloatSpec.Core.Generic_fmt.generic_format_0 (beta := beta) (fexp := FLT_exp emin prec)
+        have htrip := FloatSpec.Core.Ulp.pred_ge_gt (beta := beta) (fexp := FLT_exp emin prec)
             (x := 0) (y := x) (Fx := F0) (Fy := Fx) hxpos
         simpa [Id.run, bind, pure] using htrip
       have hux_small :
-          FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin) x = (beta : ℝ) ^ emin := by
+          FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec) x = (beta : ℝ) ^ emin := by
         have hxabs : |x| < (beta : ℝ) ^ (emin + prec) := by
           simpa [T, abs_of_nonneg hx0] using hx_small
         exact ulp_FLT_small (prec := prec) (emin := emin) (beta := beta) (x := x) hxabs
       have hup_small :
-          FloatSpec.Core.Ulp.ulp beta (FLT_exp prec emin)
-              (FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) = (beta : ℝ) ^ emin := by
-        have hpabs : |FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x| < (beta : ℝ) ^ (emin + prec) := by
+          FloatSpec.Core.Ulp.ulp beta (FLT_exp emin prec)
+              (FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) = (beta : ℝ) ^ emin := by
+        have hpabs : |FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x| < (beta : ℝ) ^ (emin + prec) := by
           simpa [T, abs_of_nonneg hpred_nonneg] using hpred_lt_T
         exact ulp_FLT_small (prec := prec) (emin := emin) (beta := beta)
-          (x := FloatSpec.Core.Ulp.pred beta (FLT_exp prec emin) x) hpabs
+          (x := FloatSpec.Core.Ulp.pred beta (FLT_exp emin prec) x) hpabs
       have heq_up_ux : up = ux := by
         simpa [up, ux, hup_small, hux_small]
       have hdisj : (up = ux) ∨ (x = (beta : ℝ) ^ ((FloatSpec.Core.Raux.mag beta x) - 1) ∧ up = ux / (beta : ℝ)) :=

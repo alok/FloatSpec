@@ -31,7 +31,7 @@ set_option warningAsError true
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-- Flush-to-zero exponent function
 
@@ -53,7 +53,7 @@ def FTZ_exp (e : Int) : Int :=
     Local arithmetic regression for the Lean `FTZ_exp` implementation.
 -/
 theorem FTZ_exp_spec (e : Int) :
-    FTZ_exp prec emin e = if e - prec < emin then emin + prec - 1 else e - prec := by
+    FTZ_exp emin prec e = if e - prec < emin then emin + prec - 1 else e - prec := by
   rfl
 
 /-- Flush-to-zero format predicate
@@ -148,7 +148,7 @@ instance valid_rnd_FTZ (rnd : ℝ → Int) [Valid_rnd rnd] : Valid_rnd (Zrnd_FTZ
 
 /-- `Valid_exp` instance for the FTZ exponent function. -/
 instance FTZ_exp_valid :
-    FloatSpec.Core.Generic_fmt.Valid_exp (FTZ_exp prec emin) := by
+    FloatSpec.Core.Generic_fmt.Valid_exp (FTZ_exp emin prec) := by
   refine ⟨?_⟩
   intro k; constructor
   · -- Large regime: if fexp k < k, then fexp (k+1) ≤ k
@@ -172,11 +172,11 @@ instance FTZ_exp_valid :
       by_contra hnot
       have hk_le : k ≤ k - prec := by simpa [FTZ_exp, hnot] using hk
       omega
-    have hfexp_k : FTZ_exp prec emin k = emin + prec - 1 := by
+    have hfexp_k : FTZ_exp emin prec k = emin + prec - 1 := by
       simp [FTZ_exp, hk_branch]
     refine And.intro ?hA ?hB
     · -- fexp (fexp k + 1) ≤ fexp k
-      have hgoal : FTZ_exp prec emin (emin + prec) ≤ emin + prec - 1 := by
+      have hgoal : FTZ_exp emin prec (emin + prec) ≤ emin + prec - 1 := by
         have hbranch : ¬ emin + prec - prec < emin := by omega
         simp [FTZ_exp, hbranch]
         omega
@@ -187,7 +187,7 @@ instance FTZ_exp_valid :
         have hl' : l ≤ emin + prec - 1 := by
           simpa [hfexp_k] using hl
         omega
-      have hfl : FTZ_exp prec emin l = emin + prec - 1 := by
+      have hfl : FTZ_exp emin prec l = emin + prec - 1 := by
         simp [FTZ_exp, hlt]
       -- Conclude constancy below fexp k
       simpa [hfexp_k] using hfl
@@ -206,8 +206,8 @@ transfers membership.
 -/
 omit [Fact (0 < prec)] in
 private theorem FTZ_generic_format_run (beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : FTZ_format prec emin beta x) :
-    FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x := by
+    (hx : FTZ_format emin prec beta x) :
+    FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x := by
   have hbeta : 1 < beta := ValidRadix.valid
   -- Step 1: FTZ_format ⊆ FLXN_format, which lands in `generic_format` for FLX_exp.
   have hflx :
@@ -218,7 +218,7 @@ private theorem FTZ_generic_format_run (beta : Int) [ValidRadix beta] (x : ℝ)
     exact ⟨f, hxf, hb⟩
   -- Step 2: at `mag beta x` the two exponent functions agree.
   refine FloatSpec.Core.Generic_fmt.generic_inclusion_mag beta
-    (FloatSpec.Core.FLX.FLX_exp prec) (FTZ_exp prec emin) x hbeta ?_ hflx
+    (FloatSpec.Core.FLX.FLX_exp prec) (FTZ_exp emin prec) x hbeta ?_ hflx
   intro hx0
   obtain ⟨f, hxf, hb, hemin⟩ := hx
   obtain ⟨hlow, _⟩ := hb hx0
@@ -248,8 +248,8 @@ The canonical float then has a mantissa normalized between `β^(prec-1)` and
 `β^prec`.
 -/
 private theorem FTZ_format_generic_run (beta : Int) [ValidRadix beta] (x : ℝ)
-    (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x) :
-    FTZ_format prec emin beta x := by
+    (hx : FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x) :
+    FTZ_format emin prec beta x := by
   classical
   have hbeta : 1 < beta := ValidRadix.valid
   have hbposR : (0 : ℝ) < (beta : ℝ) := by
@@ -263,8 +263,8 @@ private theorem FTZ_format_generic_run (beta : Int) [ValidRadix beta] (x : ℝ)
     · intro h; exact absurd hx0 h
   · set ex : Int := FloatSpec.Core.Raux.mag beta x with hex
     -- The canonical exponent of a nonzero generic number is below its magnitude.
-    have hcexp_lt : FTZ_exp prec emin ex < ex := by
-      have h := FloatSpec.Core.Generic_fmt.mag_generic_gt beta (FTZ_exp prec emin) x
+    have hcexp_lt : FTZ_exp emin prec ex < ex := by
+      have h := FloatSpec.Core.Generic_fmt.mag_generic_gt beta (FTZ_exp emin prec) x
       simpa [FloatSpec.Core.Generic_fmt.cexp, Id.run, pure, hex]
         using h hx0 hx
     -- Hence the flush branch is unreachable.
@@ -272,22 +272,22 @@ private theorem FTZ_format_generic_run (beta : Int) [ValidRadix beta] (x : ℝ)
       intro hlt
       simp only [FTZ_exp, hlt, ite_true] at hcexp_lt
       omega
-    have hcexp : FloatSpec.Core.Generic_fmt.cexp beta (FTZ_exp prec emin) x = ex - prec := by
+    have hcexp : FloatSpec.Core.Generic_fmt.cexp beta (FTZ_exp emin prec) x = ex - prec := by
       simp [FloatSpec.Core.Generic_fmt.cexp, FTZ_exp, hbranch, ← hex]
     set m : Int := FloatSpec.Core.Raux.Ztrunc
-      (FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp prec emin) x) with hm
+      (FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp emin prec) x) with hm
     -- The scaled mantissa is exactly `m`.
     have hsm_eq :
-        FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp prec emin) x = (m : ℝ) := by
+        FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp emin prec) x = (m : ℝ) := by
       have h := FloatSpec.Core.Generic_fmt.scaled_mantissa_generic
-        (beta := beta) (fexp := FTZ_exp prec emin) x hx
+        (beta := beta) (fexp := FTZ_exp emin prec) x hx
       simpa [Id.run, pure, hm] using h
     have hxeq : x = (m : ℝ) * (beta : ℝ) ^ (ex - prec) := by
       simpa [FloatSpec.Core.Generic_fmt.generic_format, hcexp, hm] using hx
     -- Upper bound: |m| < β^prec.
     have hupperR : |(m : ℝ)| < (beta : ℝ) ^ prec := by
       have h := FloatSpec.Core.Generic_fmt.scaled_mantissa_lt_bpow
-        (beta := beta) (fexp := FTZ_exp prec emin) (x := x) hbeta
+        (beta := beta) (fexp := FTZ_exp emin prec) (x := x) hbeta
       rw [hsm_eq, hcexp] at h
       simpa [← hex, sub_sub_cancel] using h
     -- Lower bound: β^(prec-1) ≤ |m|.
@@ -335,8 +335,8 @@ private theorem FTZ_format_generic_run (beta : Int) [ValidRadix beta] (x : ℝ)
 
 /-- The source-shaped FTZ carrier agrees with its generic-format characterization. -/
 theorem FTZ_format_iff_generic (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FTZ_format prec emin beta x ↔
-      FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x :=
+    FTZ_format emin prec beta x ↔
+      FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x :=
   ⟨FTZ_generic_format_run (prec := prec) (emin := emin) beta x,
    FTZ_format_generic_run (prec := prec) (emin := emin) beta x⟩
 
@@ -348,7 +348,7 @@ theorem FTZ_format_iff_generic (beta : Int) [ValidRadix beta] (x : ℝ) :
     Local arithmetic regression for the Lean `FTZ_exp` implementation.
 -/
 theorem FTZ_exp_correct_spec (e : Int) :
-    FTZ_exp prec emin e = if e - prec < emin then emin + prec - 1 else e - prec := by
+    FTZ_exp emin prec e = if e - prec < emin then emin + prec - 1 else e - prec := by
   rfl
 
 /-- Legacy arithmetic regression: `Ztrunc 0 = 0`.
@@ -416,7 +416,7 @@ end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int)
+variable (emin prec : Int)
 
 /-- Coq ({lit}`FTZ.v`):
 Theorem {lit}`FLXN_format_FTZ`:
@@ -427,7 +427,7 @@ base and precision.
 -/
 @[flocq_source "src/Core/FTZ.v" 71 "FLXN_format_FTZ"]
 theorem FLXN_format_FTZ (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FTZ_format prec emin beta x → FloatSpec.Core.FLX.FLXN_format prec beta x := by
+    FTZ_format emin prec beta x → FloatSpec.Core.FLX.FLXN_format prec beta x := by
   rintro ⟨f, hval, hbound, _⟩
   exact ⟨f, hval, hbound⟩
 
@@ -435,7 +435,7 @@ end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-- Coq ({lit}`FTZ.v`):
 Theorem {lit}`FTZ_format_FLXN`:
@@ -447,7 +447,7 @@ then x is in {lean}`FloatSpec.Core.FTZ.FTZ_format` for the same base and precisi
 theorem FTZ_format_FLXN (beta : Int) [ValidRadix beta] (x : ℝ)
     (hlb : (beta : ℝ) ^ (emin + prec - 1) ≤ |x|)
     (hx_flx : FloatSpec.Core.FLX.FLXN_format (prec := prec) beta x) :
-    FTZ_format prec emin beta x := by
+    FTZ_format emin prec beta x := by
   -- The radix invariant carried by `ValidRadix`
   have hβ : 1 < beta := ValidRadix.valid
   -- Abbreviations
@@ -478,7 +478,7 @@ theorem FTZ_format_FLXN (beta : Int) [ValidRadix beta] (x : ℝ)
       simpa using (hxlt hpre'.1 hpre'.2)
     -- Pointwise exponent inequality on (e1, M+1]: FTZ_exp e = FLX_exp e
     have hle_band : ∀ e : Int, e1 < e ∧ e ≤ (M + 1) →
-        FTZ_exp prec emin e ≤ FloatSpec.Core.FLX.FLX_exp prec e := by
+        FTZ_exp emin prec e ≤ FloatSpec.Core.FLX.FLX_exp prec e := by
       intro e he
       have he_ge : e1 + 1 ≤ e := (Int.add_one_le_iff).2 he.left
       -- Hence e - prec ≥ emin
@@ -499,12 +499,12 @@ theorem FTZ_format_FLXN (beta : Int) [ValidRadix beta] (x : ℝ)
       simpa [FTZ_exp, FloatSpec.Core.FLX.FLX_exp, hnot]
     -- Apply inclusion on the strict band (e1, M+1]
     have hrun :
-        (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x) := by
+        (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x) := by
       exact
         (FloatSpec.Core.Generic_fmt.generic_inclusion_lt_ge
           (beta := beta)
           (fexp1 := FloatSpec.Core.FLX.FLX_exp prec)
-          (fexp2 := FTZ_exp prec emin)
+          (fexp2 := FTZ_exp emin prec)
           (e1 := e1)
           (e2 := M + 1))
           hβ hle_band x ⟨le_of_lt hstrict, hupper⟩ hx_gf_flx
@@ -514,46 +514,44 @@ theorem FTZ_format_FLXN (beta : Int) [ValidRadix beta] (x : ℝ)
     -- Boundary case: |x| = β^e1. Build a direct FTZ witness via bpow.
     have heq : |x| = (beta : ℝ) ^ e1 := le_antisymm (le_of_not_gt hstrict) hlb
     -- Show FTZ_exp e1 ≤ e1
-    have hle_e1 : FTZ_exp prec emin e1 ≤ e1 := by
+    have hle_e1 : FTZ_exp emin prec e1 ≤ e1 := by
       -- Candidate bounds: (e1 - prec) ≤ e1 and emin ≤ e1
       have hsub : e1 - prec ≤ e1 := by
         exact sub_le_self _ (le_of_lt (Fact.out : 0 < prec))
       have hmin : emin ≤ e1 := by
         -- e1 = emin + (prec - 1) and (prec - 1) ≥ 0
         have hprec1 : 1 ≤ prec := by simpa using (Int.add_one_le_iff).mpr (Fact.out : 0 < prec)
-        have hnonneg : 0 ≤ prec - 1 := by
-          simpa [sub_eq_add_neg] using sub_nonneg.mpr hprec1
         -- emin ≤ emin + (prec - 1) = e1
-        simpa [e1, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
-          using le_add_of_nonneg_right hnonneg
+        simp only [e1]
+        omega
       have hbranch : e1 - prec < emin := by
         simp [e1]
         omega
       simp [FTZ_exp, hbranch, e1]
     -- Apply generic_format_bpow' for FTZ_exp at exponent e1 and rewrite x by |x|
     have hfmt_ftz :
-        (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) ((beta : ℝ) ^ e1)) := by
+        (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) ((beta : ℝ) ^ e1)) := by
       exact
         (FloatSpec.Core.Generic_fmt.generic_format_bpow'
-          (beta := beta) (fexp := FTZ_exp prec emin) (e := e1))
+          (beta := beta) (fexp := FTZ_exp emin prec) (e := e1))
           hle_e1
     -- Finally, since |x| = β^e1, FTZ holds for |x|, and hence for x by symmetry of abs in generic_format
     -- We can use that generic_format works on the exact real value; replace x by its absolute value equality.
     -- Build the target by rewriting x = (sign x) * |x|, then using generic_format closure under sign.
     -- Here, we simply rewrite the goal at x using heq.
     -- generic_format is a predicate on x; equality of reals suffices.
-    have : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x) := by
+    have : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x) := by
       classical
       rcases lt_trichotomy x 0 with hlt | heq0 | hgt
       · -- x < 0 ⇒ |x| = -x
         have habs : |x| = -x := by simpa using (abs_of_neg hlt)
         -- Start from generic_format at |x| = β^e1
-        have h_at_abs : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) |x|) := by
+        have h_at_abs : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) |x|) := by
           simpa [heq.symm] using hfmt_ftz
         -- Transfer along x = -|x|
-        have hxneg : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) (-|x|)) := by
+        have hxneg : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) (-|x|)) := by
           -- Use closure under opposite from |x| to -|x|
-          have := FloatSpec.Core.Generic_fmt.generic_format_opp (beta := beta) (fexp := FTZ_exp prec emin) (x := |x|)
+          have := FloatSpec.Core.Generic_fmt.generic_format_opp (beta := beta) (fexp := FTZ_exp emin prec) (x := |x|)
           simpa using this h_at_abs
         -- Since x = -|x| in this branch, rewrite
         simpa [habs] using hxneg
@@ -567,7 +565,7 @@ theorem FTZ_format_FLXN (beta : Int) [ValidRadix beta] (x : ℝ)
         exact (not_le_of_gt hbpow_pos) hle0
       · -- x > 0 ⇒ |x| = x
         have habs : |x| = x := by simpa using (abs_of_pos hgt)
-        have : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) |x|) := by
+        have : (FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) |x|) := by
           simpa [heq.symm] using hfmt_ftz
         simpa [habs] using this
     -- Repackage to FTZ_format
@@ -577,7 +575,7 @@ end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-- Coq ({lit}`FTZ.v`):
 Theorem {lit}`round_FTZ_FLX`:
@@ -590,7 +588,7 @@ theorem round_FTZ_FLX (beta : Int) [ValidRadix beta]
     [FloatSpec.Core.Generic_fmt.Valid_exp (FloatSpec.Core.FLX.FLX_exp prec)]
     (rnd : ℝ → Int) [Valid_rnd rnd] (x : ℝ) :
     (beta : ℝ) ^ (emin + prec - 1) ≤ |x| →
-      round_to_generic (beta := beta) (fexp := FTZ_exp prec emin)
+      round_to_generic (beta := beta) (fexp := FTZ_exp emin prec)
           (mode := Zrnd_FTZ rnd) x =
       round_to_generic (beta := beta) (fexp := FloatSpec.Core.FLX.FLX_exp prec)
           (mode := rnd) x := by
@@ -606,7 +604,7 @@ theorem round_FTZ_FLX (beta : Int) [ValidRadix beta]
   have hmag : emin + prec ≤ M :=
     FloatSpec.Core.Raux.mag_ge_bpow beta x (emin + prec) hβ hx
   have hcase : emin ≤ M - prec := by omega
-  have hexp : FTZ_exp prec emin M = FloatSpec.Core.FLX.FLX_exp prec M := by
+  have hexp : FTZ_exp emin prec M = FloatSpec.Core.FLX.FLX_exp prec M := by
     simp [FTZ_exp, FloatSpec.Core.FLX.FLX_exp, hcase]
   have hmagLower : (beta : ℝ) ^ (M - 1) ≤ |x| := by
     simpa using
@@ -657,7 +655,7 @@ end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-- Coq ({lit}`FTZ.v`):
 Theorem {lit}`round_FTZ_small`:
@@ -669,7 +667,7 @@ FTZ flushes to zero for any rounding predicate {lit}`rnd`.
 theorem round_FTZ_small (beta : Int) [ValidRadix beta]
     (rnd : ℝ → Int) [Valid_rnd rnd] (x : ℝ)
     (hxlt : |x| < (beta : ℝ) ^ (emin + prec - 1)) :
-    round_to_generic (beta := beta) (fexp := FTZ_exp prec emin)
+    round_to_generic (beta := beta) (fexp := FTZ_exp emin prec)
       (mode := Zrnd_FTZ rnd) x = 0 := by
   have hβ : 1 < beta := ValidRadix.valid
   let e0 : Int := emin + prec - 1
@@ -678,19 +676,19 @@ theorem round_FTZ_small (beta : Int) [ValidRadix beta]
   have hbranch : e0 - prec < emin := by
     simp [e0]
     omega
-  have hfexp_e0 : FTZ_exp prec emin e0 = e0 := by
+  have hfexp_e0 : FTZ_exp emin prec e0 = e0 := by
     simp [FTZ_exp, hbranch, e0]
-  have hex_le : e0 ≤ FTZ_exp prec emin e0 := by
+  have hex_le : e0 ≤ FTZ_exp emin prec e0 := by
     simpa [hfexp_e0]
   have hsm_lt1 :
-      abs (FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp prec emin) x) < 1 := by
+      abs (FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp emin prec) x) < 1 := by
     -- Apply the generic scaled_mantissa bound with ex = emin
     exact
       FloatSpec.Core.Generic_fmt.scaled_mantissa_lt_1
-        (beta := beta) (fexp := FTZ_exp prec emin) (x := x) (ex := e0)
+        (beta := beta) (fexp := FTZ_exp emin prec) (x := x) (ex := e0)
         hβ (by simpa using hxlt) hex_le
   -- Let sm be the scaled mantissa; from |sm| < 1 we deduce Ztrunc sm = 0
-  set sm : ℝ := (FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp prec emin) x) with hsm
+  set sm : ℝ := (FloatSpec.Core.Generic_fmt.scaled_mantissa beta (FTZ_exp emin prec) x) with hsm
   have hbounds : -1 < sm ∧ sm < 1 := by
     -- abs sm < 1 ↔ -1 < sm ∧ sm < 1
     simpa [hsm] using (abs_lt.mp hsm_lt1)
@@ -698,11 +696,11 @@ theorem round_FTZ_small (beta : Int) [ValidRadix beta]
     have hnot : ¬ 1 ≤ |sm| := not_le.mpr (by simpa [hsm] using hsm_lt1)
     simp [Zrnd_FTZ, FloatSpec.Core.Raux.Rle_bool, hnot]
   have hround :
-      round_to_generic (beta := beta) (fexp := FTZ_exp prec emin)
+      round_to_generic (beta := beta) (fexp := FTZ_exp emin prec)
         (mode := Zrnd_FTZ rnd) x = 0 := by
     have hmode' : Zrnd_FTZ rnd
         (FloatSpec.Core.Generic_fmt.scaled_mantissa beta
-          (FTZ_exp prec emin) x) = 0 := by
+          (FTZ_exp emin prec) x) = 0 := by
       simpa [hsm] using hmode
     simp [round_to_generic, FloatSpec.Core.Generic_fmt.roundR, hmode']
   exact hround
@@ -711,7 +709,7 @@ end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-
 Coq (FTZ.v):
@@ -721,8 +719,8 @@ Theorem generic_format_FTZ :
 omit [Fact (0 < prec)] in
 @[flocq_source "src/Core/FTZ.v" 80 "generic_format_FTZ"]
 theorem generic_format_FTZ (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FTZ_format prec emin beta x →
-      FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x := by
+    FTZ_format emin prec beta x →
+      FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x := by
   exact FTZ_generic_format_run (prec := prec) (emin := emin) beta x
 
 /-
@@ -731,15 +729,15 @@ Theorem FTZ_format_generic :
   forall x, generic_format beta FTZ_exp x -> FTZ_format x.
 -/
 theorem FTZ_format_generic (beta : Int) [ValidRadix beta] (x : ℝ) :
-    FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) x →
-      FTZ_format prec emin beta x := by
+    FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) x →
+      FTZ_format emin prec beta x := by
   exact (FTZ_format_iff_generic (prec := prec) (emin := emin) beta x).mpr
 
 end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-
 Coq (FTZ.v):
@@ -747,21 +745,21 @@ Theorem FTZ_format_satisfies_any :
   satisfies_any FTZ_format.
 -/
 theorem FTZ_format_satisfies_any (beta : Int) [ValidRadix beta] :
-    FloatSpec.Core.Generic_fmt.satisfies_any (fun y => FTZ_format prec emin beta y) := by
+    FloatSpec.Core.Generic_fmt.satisfies_any (fun y => FTZ_format emin prec beta y) := by
   apply FloatSpec.Core.Generic_fmt.satisfies_any_eq
-    (F₁ := fun y => FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp prec emin) y)
+    (F₁ := fun y => FloatSpec.Core.Generic_fmt.generic_format beta (FTZ_exp emin prec) y)
   · intro x
     constructor
     · exact FTZ_format_generic (prec := prec) (emin := emin) beta x
     · exact generic_format_FTZ (prec := prec) (emin := emin) beta x
   · exact FloatSpec.Core.Generic_fmt.generic_format_satisfies_any
-      (beta := beta) (fexp := FTZ_exp prec emin)
+      (beta := beta) (fexp := FTZ_exp emin prec)
 
 end FloatSpec.Core.FTZ
 
 namespace FloatSpec.Core.FTZ
 
-variable (prec emin : Int) [Fact (0 < prec)]
+variable (emin prec : Int) [Fact (0 < prec)]
 
 /-- Coq ({lit}`FTZ.v`):
 Theorem {lit}`ulp_FTZ_0`: {lit}`ulp beta FTZ_exp 0 = bpow (emin + prec - 1)`.
@@ -769,26 +767,26 @@ Theorem {lit}`ulp_FTZ_0`: {lit}`ulp beta FTZ_exp 0 = bpow (emin + prec - 1)`.
 Lean (spec): The ULP under FTZ at 0 equals {lit}`β^(emin+prec-1)`.
 -/
 theorem ulp_FTZ_0 (beta : Int) [ValidRadix beta] :
-    FloatSpec.Core.Ulp.ulp beta (FTZ_exp prec emin) 0 = (beta : ℝ) ^ (emin + prec - 1) := by
+    FloatSpec.Core.Ulp.ulp beta (FTZ_exp emin prec) 0 = (beta : ℝ) ^ (emin + prec - 1) := by
   classical
   let e0 : Int := emin + prec - 1
   have hbranch : e0 - prec < emin := by
     simp [e0]
     omega
-  have hfexp_e0 : FTZ_exp prec emin e0 = e0 := by
+  have hfexp_e0 : FTZ_exp emin prec e0 = e0 := by
     simp [FTZ_exp, hbranch, e0]
   -- Hence there exists a negligible exponent witness (take `n = e0`).
-  have h_le_wit : e0 ≤ FTZ_exp prec emin e0 := by
+  have h_le_wit : e0 ≤ FTZ_exp emin prec e0 := by
     simpa [hfexp_e0]
   -- Use the canonical spec for `negligible_exp` to extract a concrete witness.
   have hsome : ∃ n : Int,
-      FloatSpec.Core.Ulp.negligible_exp (FTZ_exp prec emin) = some n ∧ n ≤ FTZ_exp prec emin n := by
-    have H := FloatSpec.Core.Ulp.negligible_exp_spec' (fexp := FTZ_exp prec emin)
+      FloatSpec.Core.Ulp.negligible_exp (FTZ_exp emin prec) = some n ∧ n ≤ FTZ_exp emin prec n := by
+    have H := FloatSpec.Core.Ulp.negligible_exp_spec' (fexp := FTZ_exp emin prec)
     -- Eliminate the impossible `none` branch using the witness at `emin`.
     cases H with
     | inl hnone =>
         rcases hnone with ⟨hEqNone, hall_lt⟩
-        have : (FTZ_exp prec emin e0) < e0 := hall_lt e0
+        have : (FTZ_exp emin prec e0) < e0 := hall_lt e0
         -- Contradiction with `fexp e0 = e0`.
         have : False := by simpa [hfexp_e0] using this
         cases this
@@ -796,13 +794,13 @@ theorem ulp_FTZ_0 (beta : Int) [ValidRadix beta] :
         exact hsome
   rcases hsome with ⟨n, hneg_eq, hnle⟩
   -- Any negligible witness yields the same exponent; specialize to `e0`.
-  have hfexp_eq : FTZ_exp prec emin n = FTZ_exp prec emin e0 := by
+  have hfexp_eq : FTZ_exp emin prec n = FTZ_exp emin prec e0 := by
     simpa using
       (FloatSpec.Core.Ulp.fexp_negligible_exp_eq
-        (fexp := FTZ_exp prec emin) (n := n) (m := e0)
+        (fexp := FTZ_exp emin prec) (n := n) (m := e0)
         hnle h_le_wit)
   -- Compute ulp at 0 using the `some` branch and rewrite the exponent.
-  have : FloatSpec.Core.Ulp.ulp beta (FTZ_exp prec emin) 0 = ((beta : ℝ) ^ e0) := by
+  have : FloatSpec.Core.Ulp.ulp beta (FTZ_exp emin prec) 0 = ((beta : ℝ) ^ e0) := by
     unfold FloatSpec.Core.Ulp.ulp
     -- Select the `some n` branch and rewrite its exponent to `e0`.
     simpa [hneg_eq, hfexp_eq, hfexp_e0]

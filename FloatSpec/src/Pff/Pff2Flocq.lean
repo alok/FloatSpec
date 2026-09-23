@@ -12,6 +12,7 @@ import Mathlib.Data.Real.Basic
 
 open Real
 open FloatSpec.Core.Defs
+open FloatSpec.Core.FLT (FLT_exp)
 
 set_option linter.style.haveILetI false
 
@@ -840,7 +841,7 @@ theorem C_format (beta emin prec s : Int) [ValidRadix beta] [Prec_gt_0 prec]
   · simpa [FloatSpec.Core.Defs.F2R, hF2R, n, m,
       FloatSpec.Core.Raux.bpow, hpow_cast] using hfmt
   intro hm_ne
-  simp [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp,
+  simp [FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
     FloatSpec.Core.Defs.F2R, m]
   constructor
   · have hmag_le :
@@ -2415,7 +2416,7 @@ theorem ErrFMA_bounded (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   let rnd := FloatSpec.Core.Generic_fmt.Znearest choice
   let r1 := FloatSpec.Core.Generic_fmt.roundR beta (FLT_exp emin prec) rnd (a * x + y)
   let u1 := FloatSpec.Core.Generic_fmt.roundR beta (FLT_exp emin prec) rnd (a * x)
@@ -2774,7 +2775,7 @@ theorem ErrFMA_error_value_formats (beta emin prec : Int) [ValidRadix beta] [Pre
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hu2_fmt : generic_format beta (FLT_exp emin prec) u2 := by
     have hprod_err :
         generic_format beta (FLT_exp emin prec)
@@ -3852,7 +3853,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
   haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp emin prec) := by
     simpa [FLT_exp] using
       (inferInstance :
-        FloatSpec.Core.Generic_fmt.Monotone_exp (FloatSpec.Core.FLT.FLT_exp prec emin))
+        FloatSpec.Core.Generic_fmt.Monotone_exp (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hU1_bound :
       FloatSpec.Core.Raux.bpow beta (emin + 4 * prec - 3) ≤ |a * x| := by
     rcases U1 with hzero | hbound
@@ -4020,7 +4021,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
             (x := u1) (e := emin + 4 * prec - 2) hβ
             (by simpa [FloatSpec.Core.Raux.bpow, hu1_exp] using hu1_strong)
         have hle_fexp : emin + prec - 1 ≤ FLT_exp emin prec (emin + 4 * prec - 2) := by
-          simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simp [FLT_exp]
           omega
         exact le_trans hle_fexp hcexp
       have hy_cexp :
@@ -4031,7 +4032,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
             (x := y) (e := emin + 2 * prec + 1) hβ
             (by simpa [FloatSpec.Core.Raux.bpow] using hy_bound)
         have hle_fexp : emin + prec - 1 ≤ FLT_exp emin prec (emin + 2 * prec + 1) := by
-          simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simp [FLT_exp]
           omega
         exact le_trans hle_fexp hcexp
       have hu2_cexp :
@@ -4044,7 +4045,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
             (x := u2) (e := emin + 2 * prec - 1) hβ
             (by simpa [FloatSpec.Core.Raux.bpow, hu2_exp] using hu2_bound)
         have hle_fexp : emin + prec - 1 ≤ FLT_exp emin prec (emin + 2 * prec - 1) := by
-          simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simp [FLT_exp]
           omega
         exact le_trans hle_fexp hcexp
       have hsum_ne : u1 + y + u2 ≠ 0 := by
@@ -4171,7 +4172,7 @@ theorem ErrFMA_correct_simpl_of_u2_eq_zero (beta emin prec : Int) [ValidRadix be
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hax_fmt : generic_format beta (FLT_exp emin prec) (a * x) := by
     have hfmt := FloatSpec.Core.Generic_fmt.generic_format_roundR
       (beta := beta) (fexp := FLT_exp emin prec) (rnd := rnd)
@@ -4665,7 +4666,7 @@ theorem ErrFmaAppr_format_u2_v2 (beta emin prec : Int) [ValidRadix beta] [Prec_g
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hu2_fmt : generic_format beta (FLT_exp emin prec) u2 := by
     have hprod_err :
         generic_format beta (FLT_exp emin prec)
@@ -5562,7 +5563,7 @@ theorem U3_discri1 (emin prec : Int) [Prec_gt_0 prec]
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   haveI : FloatSpec.Core.Ulp.Exp_not_FTZ (FLT_exp emin prec) := by
     refine ⟨?_⟩
     intro k
@@ -5915,7 +5916,7 @@ theorem U5_discri1_aux (emin prec : Int) [Prec_gt_0 prec]
       simpa [FLT_exp] using
         (inferInstance :
           FloatSpec.Core.Generic_fmt.Monotone_exp
-            (FloatSpec.Core.FLT.FLT_exp prec emin))
+            (FloatSpec.Core.FLT.FLT_exp emin prec))
     have hsum_fmt : generic_format 2 (FLT_exp emin prec) (x + y) :=
       generic_format_plus_weak (beta := 2) (fexp := FLT_exp emin prec)
         x y hx hy (by decide : (1 : Int) < 2) hsum_small

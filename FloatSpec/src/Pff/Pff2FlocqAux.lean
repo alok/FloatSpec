@@ -9,6 +9,7 @@ import FloatSpec.Linter.CoqSourceLinter
 -- Translated from Coq file: flocq/src/Pff/Pff2FlocqAux.v
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 set_option linter.style.haveILetI false
 
@@ -181,7 +182,7 @@ theorem pdGivesBound : bdouble.vNum = Zpower_nat 2 53 := by
 /-- FLT_exp lower bound: k - p ≤ FLT_exp emin p k. -/
 private lemma FLT_exp_ge_mag_sub_p (emin p k : Int) :
     k - p ≤ FLT_exp emin p k := by
-  unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  unfold FLT_exp
   exact le_max_left _ _
 
 /-- Helper: Ztrunc 0 = 0 -/
@@ -339,9 +340,9 @@ theorem format_is_pff_format' (beta : Int) [ValidRadix beta] (b : Fbound) (p : I
     -- By definition of FLT_exp, cexp = max(mag - p, emin) where emin = -b.dExp
     -- So cexp ≥ emin = -b.dExp
     -- cexp beta fexp r = fexp (mag beta r) = FLT_exp (-b.dExp) p (mag beta r)
-    -- FLT_exp emin prec e = FloatSpec.Core.FLT.FLT_exp prec emin e = max (e - prec) emin
+    -- FLT_exp emin prec e = max (e - prec) emin
     -- So FLT_exp (-b.dExp) p (mag beta r) = max (mag beta r - p) (-b.dExp) ≥ -b.dExp
-    unfold cexp FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold cexp FLT_exp
     exact le_max_right _ _
 
 /-- Coq: `format_is_pff_format` — from `generic_format` derive the existence of a bounded Pff float
@@ -451,7 +452,7 @@ theorem pff_format_is_format (beta : Int) [ValidRadix beta]
   -- This follows from (a) mag - p ≤ f.Fexp, and (b) -b.dExp ≤ f.Fexp (hexp_bound)
   --
   -- Unfold cexp and FLT_exp
-  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
   -- Goal is now: max (mag ... - p) (-b.dExp) ≤ f.Fexp
   -- Use max_le_iff
   apply max_le
@@ -603,7 +604,7 @@ private theorem flocq_bounded_FLT_cexp_le (beta : Int) [ValidRadix beta] (b : Fb
     FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp (-b.dExp) p)
         (_root_.F2R (beta:=beta) f) ≤ f.Fexp := by
   rcases hfbounded with ⟨hmant_bound, hexp_bound⟩
-  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
   apply max_le
   ·
     have hp_pos : 0 < p := Prec_gt_0.pos
@@ -708,7 +709,7 @@ private theorem Fsubnormal_to_core_canonical (beta : Int) [ValidRadix beta] (b :
       f.Fexp ≤
         FLT_exp (-b.dExp) p (FloatSpec.Core.Raux.mag beta (_root_.F2R f)) := by
     rw [hexp]
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold FLT_exp
     exact le_max_right _ _
   exact le_antisymm hmin_le hle
 
@@ -732,7 +733,7 @@ private theorem Fnormal_to_core_canonical (beta : Int) [ValidRadix beta] (b : Fb
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp p (-b.dExp)))
+          (FloatSpec.Core.FLT.FLT_exp (-b.dExp) p))
   have hp_pos : 0 < p := Prec_gt_0.pos
   have hp_nonneg : 0 ≤ p := le_of_lt hp_pos
   have hβposReal : (0 : ℝ) < (beta : ℝ) := by
@@ -812,7 +813,7 @@ private theorem Fnormal_to_core_canonical (beta : Int) [ValidRadix beta] (b : Fb
       (x := _root_.F2R (beta:=beta) f) (e := f.Fexp + p)
       hbeta hlow
   have hflt_eval : FLT_exp (-b.dExp) p (f.Fexp + p) = f.Fexp := by
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold FLT_exp
     have hlin : f.Fexp + p - p = f.Fexp := by ring
     simpa [hlin, toFboundSkel] using (max_eq_left hexp_bound)
   have hcexp_ge :
@@ -1024,11 +1025,11 @@ private theorem FLT_exp_exists_NE (beta : Int) [ValidRadix beta] (b : Fbound) (p
   intro e
   constructor
   · intro hlarge
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hlarge ⊢
+    unfold FLT_exp at hlarge ⊢
     rcases max_lt_iff.mp hlarge with ⟨_, hemin_lt⟩
     exact max_lt (by omega) hemin_lt
   · intro hsmall
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hsmall ⊢
+    unfold FLT_exp at hsmall ⊢
     have hemin_ge : e ≤ -b.dExp := by
       by_contra hnot
       have hemin_lt : -b.dExp < e := lt_of_not_ge hnot
@@ -1619,9 +1620,8 @@ theorem pff_round_NE_is_round (beta : Int) [ValidRadix beta] (b : Fbound) (p : I
   classical
   have hp_pos : 0 < p := lt_trans Int.zero_lt_one hprec
   haveI : Prec_gt_0 p := ⟨hp_pos⟩
-  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) := by
-    simp only [FLT_exp]
-    exact FloatSpec.Core.FLT.FLT_exp_mono (prec := p) (emin := -b.dExp)
+  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) :=
+    FloatSpec.Core.FLT.FLT_exp_monotone (-b.dExp) p
   haveI : FloatSpec.Core.RoundNE.Exists_NE beta (FLT_exp (-b.dExp) p) :=
     FLT_exp_exists_NE beta b p hprec
   have hp_nonneg : 0 ≤ p := le_of_lt hp_pos
@@ -1698,9 +1698,8 @@ theorem evenClosest_value_eq_round_NE (beta : Int) [ValidRadix beta] (b : Fbound
   classical
   have hp_pos : 0 < p := lt_trans Int.zero_lt_one hprec
   haveI : Prec_gt_0 p := ⟨hp_pos⟩
-  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) := by
-    simp only [FLT_exp]
-    exact FloatSpec.Core.FLT.FLT_exp_mono (prec := p) (emin := -b.dExp)
+  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) :=
+    FloatSpec.Core.FLT.FLT_exp_monotone (-b.dExp) p
   haveI : FloatSpec.Core.RoundNE.Exists_NE beta (FLT_exp (-b.dExp) p) :=
     FLT_exp_exists_NE beta b p hprec
   let y := _root_.F2R (beta:=beta) f
@@ -2135,7 +2134,7 @@ theorem Fulp_ulp_aux (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     have hpow_pos : (0 : ℝ) < (beta : ℝ) ^ (-b.dExp + p) :=
       zpow_pos hbeta_real_pos _
     have hres :
-        FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp p (-b.dExp)) 0 =
+        FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp (-b.dExp) p) 0 =
           (beta : ℝ) ^ (-b.dExp) := by
       simpa [pure] using
         hsmall (by simpa using hpow_pos)

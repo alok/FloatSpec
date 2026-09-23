@@ -246,7 +246,6 @@ rows with tests:
 | Format proofs | `letI : Prec_gt_0 p := ⟨by decide⟩; letI : Prec_lt_emax p emax := ⟨by decide⟩` | `p emax eq_refl eq_refl` |
 | Single-proof operations | `Bnearbyint` takes only `[Prec_lt_emax]`; `Bfrexp` takes only `[Prec_gt_0]` | one `eq_refl` each: `Prec_lt_emax` for `Bnearbyint`, `Prec_gt_0` for `Bfrexp` |
 | BSN `Bopp`/`Babs`/`Btrunc`/`B2SF`/`Beqb` | implicit `prec emax`, no instances | explicit `p emax`, no proofs |
-| Exponent function argument order | `FLT.FLT_exp prec emin`, `FTZ.FTZ_exp prec emin` | `FLT_exp emin prec`, `FTZ_exp emin prec` |
 | Calc division and square root | `Div.Fdiv β fexp …`, `Sqrt.Fsqrt β fexp …` | `Div.Fdiv fexp …`, `Sqrt.Fsqrt fexp …` (β implicit), while `Plus.Fplus β fexp …` takes β explicitly |
 | Generic bits | `FloatSpec.IEEE754.Bits.Source.binary_float_of_bits mw ew (by decide) (by decide) (by decide) w` | `Bits.binary_float_of_bits mw ew eq_refl eq_refl eq_refl w` |
 | NaN validity witness | `(by decide +kernel)`; elaborator `decide` gets stuck on `binaryPositiveOfNat` (`Nat.binaryRecFromOne`) | `eq_refl` |
