@@ -105,3 +105,22 @@ as unused. Before, they concluded the Lean-only wrappers `Fast2Sum_result` and
 `pff_to_R_aux`. Rocq declares it with `Coercion FtoRradix := FtoR beta.`, so
 the validator and the `coq` quote check now accept a defining `Coercion` line;
 a `>->` registration line still declares nothing.
+
+Batch 2A added no rows and re-checked 24, on `be865678`. The FLT and FTZ
+sections now declare `emin` before `prec`, as FLT.v:32 and FTZ.v:32 do, so
+`FLT_exp`, `FTZ_exp`, `FLT_format`, `FTZ_format` and the 13 anchored FLT/FTZ
+theorems take `emin prec` in Rocq's order; only `beta`'s position still
+differs (batch 4G). The root Compat abbrev `FLT_exp (emin prec) :=
+FloatSpec.Core.FLT.FLT_exp prec emin` is gone, so `canonical_canonical_mantissa`,
+the three `Mult_error.v` FLT anchors, `mult_error_FLT_ge_bpow'`,
+`Fast2Sum_correct` and `TwoSum_correct` now name the core definition directly.
+For all 24, Lean `#check @X` (`pp.proofs false`, `#print` for the four
+definitions) was compared again with Rocq `Check @X`/`Print X`; each stays
+`match`, and its explanation now says what changed. A mechanical check backs
+this: every FloatSpec declaration has the same compiled type hash (and, for
+definitions, value hash with proof terms erased) as on `b3b04aa6`, once the old
+side's `(prec, emin)` arguments are swapped and the root abbrev is read as the
+core definition. The re-check also records an older difference that 2A leaves
+alone: `mult_bpow_exact_FLT`, `mult_bpow_pos_exact_FLT` and
+`mult_error_FLT_ge_bpow` bind `prec` before `emin`, their own section's order in
+`Mult_error.lean`, where Rocq binds `emin prec`.

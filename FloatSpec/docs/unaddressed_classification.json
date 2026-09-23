@@ -155,7 +155,7 @@
    "lean_type": "def FloatSpec.Core.FLT.FLT_format : ℤ → ℤ → (beta : ℤ) → [ValidRadix beta] → ℝ → Prop := fun prec emin beta x => ∃ f, x = F2R f ∧ |f.Fnum| < Zpower beta prec ∧ emin ≤ f.Fexp",
    "explanation": "This is Coq's automatically generated non-dependent eliminator for Inductive FLT_format. Lean eliminates its ∃-def by obtain/Exists.elim, and no named declaration states it.",
    "port_difficulty": "trivial",
-   "port_notes": "FloatSpec/src/Core/FLT.lean: @[flocq_source \"src/Core/FLT.v\" 36 \"FLT_format_ind\"] theorem FLT_format_ind (beta : Int) [ValidRadix beta] (x : ℝ) (P : Prop) (h : ∀ f : FlocqFloat beta, x = F2R f → |f.Fnum| < Zpower beta prec → emin ≤ f.Fexp → P) : FLT_format prec emin beta x → P := fun ⟨f, h1, h2, h3⟩ => h f h1 h2 h3. This typechecked in scratch P.lean."
+   "port_notes": "FloatSpec/src/Core/FLT.lean: @[flocq_source \"src/Core/FLT.v\" 36 \"FLT_format_ind\"] theorem FLT_format_ind (beta : Int) [ValidRadix beta] (x : ℝ) (P : Prop) (h : ∀ f : FlocqFloat beta, x = F2R f → |f.Fnum| < Zpower beta prec → emin ≤ f.Fexp → P) : FLT_format emin prec beta x → P := fun ⟨f, h1, h2, h3⟩ => h f h1 h2 h3. This typechecked in scratch P.lean."
   },
   {
    "id": "src/Core/FLT.v:FLT_format_sind@1026",
@@ -177,7 +177,7 @@
    "lean_type": "def FloatSpec.Core.FLT.FLT_format : ℤ → ℤ → (beta : ℤ) → [ValidRadix beta] → ℝ → Prop := fun prec emin beta x => ∃ f, x = F2R f ∧ |f.Fnum| < Zpower beta prec ∧ emin ≤ f.Fexp",
    "explanation": "This is the constructor of Coq's one-constructor Inductive FLT_format. Lean encodes FLT_format as an ∃-def with the arguments ordered prec, emin, beta. No named introduction lemma exists (rg finds no FLT_spec; FLT_exp_FLX_spec is unrelated).",
    "port_difficulty": "trivial",
-   "port_notes": "FloatSpec/src/Core/FLT.lean after the FLT_format def (line ~97): @[flocq_source \"src/Core/FLT.v\" 37 \"FLT_spec\"] theorem FLT_spec (beta : Int) [ValidRadix beta] (x : ℝ) (f : FlocqFloat beta) (hx : x = F2R f) (hm : |f.Fnum| < Zpower beta prec) (he : emin ≤ f.Fexp) : FLT_format prec emin beta x := ⟨f, hx, hm, he⟩. Do not add [Prec_gt_0]. This typechecked in scratch P.lean."
+   "port_notes": "FloatSpec/src/Core/FLT.lean after the FLT_format def (line ~97): @[flocq_source \"src/Core/FLT.v\" 37 \"FLT_spec\"] theorem FLT_spec (beta : Int) [ValidRadix beta] (x : ℝ) (f : FlocqFloat beta) (hx : x = F2R f) (hm : |f.Fnum| < Zpower beta prec) (he : emin ≤ f.Fexp) : FLT_format emin prec beta x := ⟨f, hx, hm, he⟩. Do not add [Prec_gt_0]. This typechecked in scratch P.lean."
   },
   {
    "id": "src/Core/FLX.v:FLXN_format_ind@3315",
@@ -265,7 +265,7 @@
    "lean_type": "def FloatSpec.Core.FTZ.FTZ_format : ℤ → ℤ → (beta : ℤ) → [ValidRadix beta] → ℝ → Prop := fun prec emin beta x => ∃ f, x = F2R f ∧ (x ≠ 0 → Zpower beta (prec - 1) ≤ |f.Fnum| ∧ |f.Fnum| < Zpower beta prec) ∧ emin ≤ f.Fexp",
    "explanation": "This is Coq's automatically generated non-dependent eliminator for Inductive FTZ_format. Lean eliminates its ∃-def by obtain/Exists.elim, and no named declaration states it.",
    "port_difficulty": "trivial",
-   "port_notes": "FloatSpec/src/Core/FTZ.lean: @[flocq_source \"src/Core/FTZ.v\" 36 \"FTZ_format_ind\"] theorem FTZ_format_ind (beta : Int) [ValidRadix beta] (x : ℝ) (P : Prop) (h : ∀ f : FlocqFloat beta, x = F2R f → (x ≠ 0 → Zpower beta (prec - 1) ≤ |f.Fnum| ∧ |f.Fnum| < Zpower beta prec) → emin ≤ f.Fexp → P) : FTZ_format prec emin beta x → P := fun ⟨f, h1, h2, h3⟩ => h f h1 h2 h3. This typechecked in scratch P.lean."
+   "port_notes": "FloatSpec/src/Core/FTZ.lean: @[flocq_source \"src/Core/FTZ.v\" 36 \"FTZ_format_ind\"] theorem FTZ_format_ind (beta : Int) [ValidRadix beta] (x : ℝ) (P : Prop) (h : ∀ f : FlocqFloat beta, x = F2R f → (x ≠ 0 → Zpower beta (prec - 1) ≤ |f.Fnum| ∧ |f.Fnum| < Zpower beta prec) → emin ≤ f.Fexp → P) : FTZ_format emin prec beta x → P := fun ⟨f, h1, h2, h3⟩ => h f h1 h2 h3. This typechecked in scratch P.lean."
   },
   {
    "id": "src/Core/FTZ.v:FTZ_format_sind@1010",
@@ -287,7 +287,7 @@
    "lean_type": "def FloatSpec.Core.FTZ.FTZ_format : ℤ → ℤ → (beta : ℤ) → [ValidRadix beta] → ℝ → Prop := fun prec emin beta x => ∃ f, x = F2R f ∧ (x ≠ 0 → Zpower beta (prec - 1) ≤ |f.Fnum| ∧ |f.Fnum| < Zpower beta prec) ∧ emin ≤ f.Fexp",
    "explanation": "This is the constructor of Coq's one-constructor Inductive FTZ_format. Lean encodes FTZ_format as an ∃-def whose body matches premise for premise, but no named introduction lemma exists (rg finds no FTZ_spec).",
    "port_difficulty": "trivial",
-   "port_notes": "FloatSpec/src/Core/FTZ.lean after the FTZ_format def (line ~90): @[flocq_source \"src/Core/FTZ.v\" 37 \"FTZ_spec\"] theorem FTZ_spec (beta : Int) [ValidRadix beta] (x : ℝ) (f : FlocqFloat beta) (hx : x = F2R f) (hm : x ≠ 0 → Zpower beta (prec - 1) ≤ |f.Fnum| ∧ |f.Fnum| < Zpower beta prec) (he : emin ≤ f.Fexp) : FTZ_format prec emin beta x := ⟨f, hx, hm, he⟩. This typechecked in scratch P.lean."
+   "port_notes": "FloatSpec/src/Core/FTZ.lean after the FTZ_format def (line ~90): @[flocq_source \"src/Core/FTZ.v\" 37 \"FTZ_spec\"] theorem FTZ_spec (beta : Int) [ValidRadix beta] (x : ℝ) (f : FlocqFloat beta) (hx : x = F2R f) (hm : x ≠ 0 → Zpower beta (prec - 1) ≤ |f.Fnum| ∧ |f.Fnum| < Zpower beta prec) (he : emin ≤ f.Fexp) : FTZ_format emin prec beta x := ⟨f, hx, hm, he⟩. This typechecked in scratch P.lean."
   },
   {
    "id": "src/Core/Generic_fmt.v:Zrnd_IZR@12248",
@@ -1187,7 +1187,7 @@
    "lean_name": "",
    "coq_type": "Notation fexp := (SpecFloat.fexp prec emax) (only parsing), local to Section Binary; no Flocq constant (Locate fexp -> only Constant Corelib.Floats.SpecFloat.fexp : Z -> Z -> Z -> Z, = fun prec emax e => Z.max (e - prec) (SpecFloat.emin prec emax))",
    "lean_type": "",
-   "explanation": "Binary.v:153 is a parsing-only Notation abbreviating the Corelib constant `SpecFloat.fexp prec emax`. No Flocq constant survives the Section. Lean spells it as `FLT_exp (3 - emax - prec) prec`, where the root abbrev `FLT_exp emin prec` equals `FloatSpec.Core.FLT.FLT_exp prec emin` and `FLT_exp prec emin e = max (e - prec) emin`. That is definitionally `max (e - prec) (3 - emax - prec)`, the same as SpecFloat.fexp. It is used in `canonical_mantissa`/`specFloat_bounded` in Binary.lean:255-263 and throughout BinarySingleNaN.lean. This is a Notation artifact.",
+   "explanation": "Binary.v:153 is a parsing-only Notation abbreviating the Corelib constant `SpecFloat.fexp prec emax`. No Flocq constant survives the Section. Lean spells it as `FLT_exp (3 - emax - prec) prec`, where `FLT_exp` is `FloatSpec.Core.FLT.FLT_exp` and `FLT_exp emin prec e = max (e - prec) emin` (Coq's argument order since conventions batch 2A, which deleted the root Compat alias). That is definitionally `max (e - prec) (3 - emax - prec)`, the same as SpecFloat.fexp. It is used in `canonical_mantissa`/`specFloat_bounded` in Binary.lean:255-263 and throughout BinarySingleNaN.lean. This is a Notation artifact.",
    "port_difficulty": "n/a",
    "port_notes": "Optional anchor: `@[flocq_local \"Alias of Rocq Corelib SpecFloat.fexp exposed in Flocq Binary.v through notation\"] abbrev spec_fexp (prec emax : Int) : Int → Int := FLT_exp (3 - emax - prec) prec` in FloatSpec/src/IEEE754/Binary.lean. Nothing needs proving."
   },
@@ -1197,10 +1197,10 @@
    "classification": "renamed-match",
    "lean_name": "FloatSpec.Core.FLT.FLT_exp_valid",
    "coq_type": "fexp_correct : forall prec emax : Z, FLX.Prec_gt_0 prec -> Generic_fmt.Valid_exp (SpecFloat.fexp prec emax)  (body: fun prec emax prec_gt_0_ => FLT.FLT_exp_valid (SpecFloat.emin prec emax) prec)",
-   "lean_type": "FloatSpec.Core.FLT.FLT_exp_valid : ∀ (prec emin : ℤ) [Prec_gt_0 prec], FloatSpec.Core.Generic_fmt.Valid_exp (FloatSpec.Core.FLT.FLT_exp prec emin)",
-   "explanation": "The Coq Instance is literally `FLT_exp_valid (emin prec emax) prec`, a specialization of the general FLT instance. Lean has no separately named specialized instance. Instead, the general Lean instance `FloatSpec.Core.FLT.FLT_exp_valid` (FLT.lean:100) resolves it automatically, and I checked this: with `[Prec_gt_0 prec]` in context, `inferInstance : Valid_exp (FLT_exp (3 - emax - prec) prec)` elaborates to `@FloatSpec.Core.FLT.FLT_exp_valid prec (3 - emax - prec) inst`. That is the same term as the Coq body, and its type is definitionally `Valid_exp (SpecFloat.fexp prec emax)`. The premises match: both need only Prec_gt_0 prec, since Coq dropped the unused Prec_lt_emax context. The only difference is the Lean argument order (prec emin versus Coq's emin prec).",
+   "lean_type": "FloatSpec.Core.FLT.FLT_exp_valid : ∀ (emin prec : ℤ) [Prec_gt_0 prec], FloatSpec.Core.Generic_fmt.Valid_exp (FloatSpec.Core.FLT.FLT_exp emin prec)",
+   "explanation": "The Coq Instance is literally `FLT_exp_valid (emin prec emax) prec`, a specialization of the general FLT instance. Lean has no separately named specialized instance. Instead, the general Lean instance `FloatSpec.Core.FLT.FLT_exp_valid` (FLT.lean:100) resolves it automatically, and I checked this: with `[Prec_gt_0 prec]` in context, `inferInstance : Valid_exp (FLT_exp (3 - emax - prec) prec)` elaborates to `@FloatSpec.Core.FLT.FLT_exp_valid (3 - emax - prec) prec inst`. That is the same term as the Coq body, and its type is definitionally `Valid_exp (SpecFloat.fexp prec emax)`. The premises match: both need only Prec_gt_0 prec, since Coq dropped the unused Prec_lt_emax context. Since conventions batch 2A the Lean argument order is Coq's (emin prec); before, it was prec emin.",
    "port_difficulty": "n/a",
-   "port_notes": "Optional: add a named alias `instance fexp_correct (prec emax : Int) [Prec_gt_0 prec] : Valid_exp (FLT_exp (3 - emax - prec) prec) := FloatSpec.Core.FLT.FLT_exp_valid prec (3 - emax - prec)` with a flocq_source anchor to Binary.v:154, if the atlas needs an exact-name anchor."
+   "port_notes": "Optional: add a named alias `instance fexp_correct (prec emax : Int) [Prec_gt_0 prec] : Valid_exp (FLT_exp (3 - emax - prec) prec) := FloatSpec.Core.FLT.FLT_exp_valid (3 - emax - prec) prec` with a flocq_source anchor to Binary.v:154, if the atlas needs an exact-name anchor."
   },
   {
    "id": "src/IEEE754/Binary.v:full_float_ind@1082",
@@ -1351,7 +1351,7 @@
    "classification": "not-applicable",
    "lean_name": "",
    "coq_type": "Notation fexp := (SpecFloat.fexp prec emax) (section-local); SpecFloat.fexp : Z -> Z -> Z -> Z := fun prec emax e => Z.max (e - prec) (SpecFloat.emin prec emax)",
-   "lean_type": "(no constant; written inline as `FLT_exp (3 - emax - prec) prec : ℤ → ℤ`, where root FLT_exp : ℤ → ℤ → ℤ → ℤ, emin prec e ↦ max (e - prec) emin)",
+   "lean_type": "(no constant; written inline as `FLT_exp (3 - emax - prec) prec : ℤ → ℤ`, where FloatSpec.Core.FLT.FLT_exp : ℤ → ℤ → ℤ → ℤ, emin prec e ↦ max (e - prec) emin)",
    "explanation": "This is a section-local Coq Notation that abbreviates the Corelib constant SpecFloat.fexp, not a Flocq definition. The Lean port writes `FLT_exp (3 - emax - prec) prec` inline throughout BinarySingleNaN.lean and Binary.lean, including canonical_mantissa and the shr/round code. I compiled `example : FLT_exp (3 - emax - prec) prec e = max (e - prec) (3 - emax - prec) := rfl`, which confirms that the inline term is definitionally SpecFloat.fexp's body. No Lean constant named fexp exists for this format.",
    "port_difficulty": "n/a",
    "port_notes": "Optional readability port: `abbrev fexp (prec emax : Int) : Int → Int := FLT_exp (3 - emax - prec) prec` in BinarySingleNaNSourceFacade.lean."
@@ -1362,10 +1362,10 @@
    "classification": "renamed-match",
    "lean_name": "FloatSpec.Core.FLT.FLT_exp_valid",
    "coq_type": "fexp_correct : forall prec emax : Z, FLX.Prec_gt_0 prec -> Generic_fmt.Valid_exp (SpecFloat.fexp prec emax)   (body: FLT.FLT_exp_valid (SpecFloat.emin prec emax) prec)",
-   "lean_type": "FloatSpec.Core.FLT.FLT_exp_valid : ∀ (prec emin : ℤ) [Prec_gt_0 prec], Valid_exp (FloatSpec.Core.FLT.FLT_exp prec emin)",
-   "explanation": "Inconsistent with the sibling Binary.v:fexp_correct@3461, which is classified renamed-match against the same Lean instance. coqc shows the two Coq constants have the identical compiled type and body. The BSN explanation's claim that the Lean instance is 'strictly more general' is wrong. SpecFloat.fexp prec emax = fun e => Z.max (e - prec) (3 - emax - prec), and the Lean FLT_exp prec emin e := max (e - prec) emin. Because emax ranges over all of Z, the map emax ↦ 3 - emax - prec is a bijection, so the two statements imply each other. Both directions compiled in critic/V2.lean. (1) `FLT_exp_valid prec (3 - emax - prec)` inhabits `Valid_exp (fun e => max (e - prec) (3 - emax - prec))` definitionally. (2) From the Coq-shaped statement, instantiating emax := 3 - prec - emin and rewriting by ring gives `Valid_exp (FLT_exp prec emin)`. `inferInstance` also resolves `Valid_exp (FLT_exp (3 - emax - prec) prec)`, which is the inline spelling BinarySingleNaN.lean uses. So the difference is only which integer parameter is quantified, not the content of the proposition.",
+   "lean_type": "FloatSpec.Core.FLT.FLT_exp_valid : ∀ (emin prec : ℤ) [Prec_gt_0 prec], Valid_exp (FloatSpec.Core.FLT.FLT_exp emin prec)",
+   "explanation": "Inconsistent with the sibling Binary.v:fexp_correct@3461, which is classified renamed-match against the same Lean instance. coqc shows the two Coq constants have the identical compiled type and body. The BSN explanation's claim that the Lean instance is 'strictly more general' is wrong. SpecFloat.fexp prec emax = fun e => Z.max (e - prec) (3 - emax - prec), and the Lean FLT_exp emin prec e := max (e - prec) emin (Coq's argument order since conventions batch 2A). Because emax ranges over all of Z, the map emax ↦ 3 - emax - prec is a bijection, so the two statements imply each other. Both directions compiled in critic/V2.lean. (1) `FLT_exp_valid (3 - emax - prec) prec` inhabits `Valid_exp (fun e => max (e - prec) (3 - emax - prec))` definitionally. (2) From the Coq-shaped statement, instantiating emax := 3 - prec - emin and rewriting by ring gives `Valid_exp (FLT_exp emin prec)`. `inferInstance` also resolves `Valid_exp (FLT_exp (3 - emax - prec) prec)`, which is the inline spelling BinarySingleNaN.lean uses. So the difference is only which integer parameter is quantified, not the content of the proposition.",
    "port_difficulty": "n/a",
-   "port_notes": "In BinarySingleNaNSourceFacade.lean (namespace BinarySingleNaN), add `@[flocq_source \"src/IEEE754/BinarySingleNaN.v\" 46 \"fexp_correct\"] instance fexp_correct (prec emax : Int) [Prec_gt_0 prec] : FloatSpec.Core.Generic_fmt.Valid_exp (FLT_exp (3 - emax - prec) prec) := FloatSpec.Core.FLT.FLT_exp_valid prec (3 - emax - prec)`. Its sibling fexp_monotone has the same shape and follows from FLT_exp_monotone prec (3 - emax - prec)."
+   "port_notes": "In BinarySingleNaNSourceFacade.lean (namespace BinarySingleNaN), add `@[flocq_source \"src/IEEE754/BinarySingleNaN.v\" 46 \"fexp_correct\"] instance fexp_correct (prec emax : Int) [Prec_gt_0 prec] : FloatSpec.Core.Generic_fmt.Valid_exp (FLT_exp (3 - emax - prec) prec) := FloatSpec.Core.FLT.FLT_exp_valid (3 - emax - prec) prec`. Its sibling fexp_monotone has the same shape and follows from FLT_exp_monotone (3 - emax - prec) prec)."
   },
   {
    "id": "src/IEEE754/BinarySingleNaN.v:mode_DN@29897",
