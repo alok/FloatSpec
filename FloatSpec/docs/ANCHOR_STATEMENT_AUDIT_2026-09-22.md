@@ -95,3 +95,13 @@ The phase P1a integration merge `b8e3b447` joined 1C, 1D, 1E and 1F. Every
 and `noncomputable` flag as on the lane commit where its row was checked
 (`ExportPortInventory.lean`, three-way against the lanes' base `8368e132`),
 so each row still holds, and `updated_on` names that merge.
+
+Batch 1B added three `match` rows, checked on `5918da6f`. `Fast2Sum_correct`
+and `TwoSum_correct` (Pff2Flocq.v:65 and :200) were first restated to Rocq's
+closed statements: the section `Let`s are expanded over `round`, the premise
+is `1 < prec`, and there is no `Prec_gt_0 prec`, which Rocq's discharge drops
+as unused. Before, they concluded the Lean-only wrappers `Fast2Sum_result` and
+`TwoSum_result`, now deleted. `FtoRradix` (Pff2FlocqAux.v:31) is the former
+`pff_to_R_aux`. Rocq declares it with `Coercion FtoRradix := FtoR beta.`, so
+the validator and the `coq` quote check now accept a defining `Coercion` line;
+a `>->` registration line still declares nothing.

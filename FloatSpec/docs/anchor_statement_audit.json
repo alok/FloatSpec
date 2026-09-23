@@ -2,8 +2,8 @@
  "flocq_commit": "7aab8f55bceec0cfafc3b3bc0e77e0dbb5a70c5f",
  "rocq": "9.1",
  "full_audit_base": "6644539f",
- "updated_on": "b8e3b447",
- "anchors": 542,
+ "updated_on": "5918da6f",
+ "anchors": 545,
  "superseded_rows": [
   "FloatSpec.Calc.Round.round_0",
   "SF2B'"
@@ -3818,6 +3818,27 @@
    "lean_name": "FloatSpec.Core.Zaux.negb_Zlt_bool",
    "verdict": "match",
    "explanation": "Conventions batch 1E. Lean #check: ∀ (x y : ℤ), (!Zlt_bool x y) = Zle_bool y x. Rocq Check: forall x y : BinNums.Z, negb (BinInt.Z.ltb x y) = BinInt.Z.leb y x. negb is Lean's !. The Lean statement is now parenthesized as Rocq's negb (Zlt_bool x y) = Zle_bool y x (the unparenthesized form parsed as a negated equality). Rocq's Stdlib notations Zeq_bool/Zle_bool/Zlt_bool unfold to Z.eqb/Z.leb/Z.ltb, which the port defines as the Boolean decisions of =, <= and < on Int (equal on every input)."
+  },
+  {
+   "coq_path": "src/Pff/Pff2Flocq.v",
+   "coq_name": "Fast2Sum_correct",
+   "lean_name": "Fast2Sum_correct",
+   "verdict": "match",
+   "explanation": "Conventions batch 1B. Lean #check: ∀ (emin prec : ℤ) (choice : ℤ → Bool), 1 < prec → emin ≤ 0 → (∀ t, choice t = !choice (-(t + 1))) → ∀ (x y : ℝ), generic_format 2 (FLT_exp emin prec) x → generic_format 2 (FLT_exp emin prec) y → |y| ≤ |x| → roundR 2 (FLT_exp emin prec) (Znearest choice) (x + y) + roundR 2 (FLT_exp emin prec) (Znearest choice) (y + roundR 2 (FLT_exp emin prec) (Znearest choice) (x - roundR 2 (FLT_exp emin prec) (Znearest choice) (x + y))) = x + y. Rocq Check: the same, with Rabs y <= Rabs x and round radix2 (FLT_exp emin prec) (Znearest choice); the section Lets a := round_flt (x+y) and b := round_flt (y + round_flt (x-a)) are expanded on both sides. Same binders in the same order: emin prec : Z, choice : Z -> bool, then 1 < prec (Coq's section hypothesis precisionNotZero), emin <= 0 (emin_neg), the choice symmetry choice x = negb (choice (-(x+1))) (choice_sym; negb is Lean's !), x y : R, and the two format hypotheses (Fx, Fy). Rocq's discharge drops the section context Prec_gt_0 prec because nothing uses it, and the Lean statement has no Prec_gt_0 either (its proof rebuilds the instance from 1 < prec). FloatSpec.Core.Generic_fmt.roundR is Flocq's round (Lean name until batch 4A), the literal 2 is radix2, generic_format is the root abbrev of Core generic_format, and FLT_exp is the root abbrev FLT_exp emin prec := FloatSpec.Core.FLT.FLT_exp prec emin, so it takes Coq's argument order. The statement was restated to this form in this batch; it used to conclude a Lean-only Prop wrapper Fast2Sum_result under an extra [Prec_gt_0 prec] and the Lean-only precisionNotZero prec (definitionally 1 < prec)."
+  },
+  {
+   "coq_path": "src/Pff/Pff2Flocq.v",
+   "coq_name": "TwoSum_correct",
+   "lean_name": "TwoSum_correct",
+   "verdict": "match",
+   "explanation": "Conventions batch 1B. Lean #check: ∀ (emin prec : ℤ) (choice : ℤ → Bool), 1 < prec → emin ≤ 0 → (∀ t, choice t = !choice (-(t + 1))) → ∀ (x y : ℝ), generic_format 2 (FLT_exp emin prec) x → generic_format 2 (FLT_exp emin prec) y → R (x + y) + R (R (x - R (R (x + y) - R (R (x + y) - x))) + R (y - R (R (x + y) - x))) = x + y, writing R for roundR 2 (FLT_exp emin prec) (Znearest choice). Rocq Check prints the identical expansion over round radix2 (FLT_exp emin prec) (Znearest choice): the section Lets a := R (x+y), x' := R (a-x), dx := R (x - R (a-x')), dy := R (y-x') and b := R (dx+dy), with conclusion a+b = x+y. There is no |y| <= |x| premise on either side. Same binders in the same order: emin prec : Z, choice : Z -> bool, then 1 < prec (Coq's section hypothesis precisionNotZero), emin <= 0 (emin_neg), the choice symmetry choice x = negb (choice (-(x+1))) (choice_sym; negb is Lean's !), x y : R, and the two format hypotheses (Fx, Fy). Rocq's discharge drops the section context Prec_gt_0 prec because nothing uses it, and the Lean statement has no Prec_gt_0 either (its proof rebuilds the instance from 1 < prec). FloatSpec.Core.Generic_fmt.roundR is Flocq's round (Lean name until batch 4A), the literal 2 is radix2, generic_format is the root abbrev of Core generic_format, and FLT_exp is the root abbrev FLT_exp emin prec := FloatSpec.Core.FLT.FLT_exp prec emin, so it takes Coq's argument order. The statement was restated to this form in this batch; it used to conclude a Lean-only Prop wrapper TwoSum_result under an extra [Prec_gt_0 prec] and the Lean-only precisionNotZero prec."
+  },
+  {
+   "coq_path": "src/Pff/Pff2FlocqAux.v",
+   "coq_name": "FtoRradix",
+   "lean_name": "FtoRradix",
+   "verdict": "match",
+   "explanation": "Conventions batch 1B (renamed from pff_to_R_aux, the classification file's renamed-match item). Lean: FtoRradix : (beta : ℤ) → [ValidRadix beta] → PffFloat beta → ℝ, a reducible definition with body fun beta x => F2R x. Rocq: FtoRradix : radix -> Pff.float -> R := fun beta => Pff.FtoR (radix_val beta), with Arguments FtoRradix beta x, declared by `Coercion FtoRradix := FtoR beta.` (Pff2FlocqAux.v:31; the anchor validator accepts a defining Coercion since this batch). The arguments are the same and in the same order: beta with [ValidRadix beta] is the port's radix (E5), and PffFloat beta is the radix-indexed Pff float (the Core FlocqFloat beta) that the whole Lean Pff layer uses for Pff.float. The bodies agree: Lean's Pff FtoR on that carrier is F2R, so FtoRradix beta x = FtoR x and FtoRradix beta x = ↑x.Fnum * ↑beta ^ x.Fexp both hold by rfl, which is Coq's IZR (Fnum x) * powerRZ (IZR beta) (Fexp x). Lean registers no coercion, so callers apply it explicitly. The indexed carrier is the Pff-wide convention that batch 5B moves onto the Source carrier."
   }
  ]
 }

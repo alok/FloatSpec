@@ -1750,7 +1750,7 @@
    "lean_type": "",
    "explanation": "This is a notation artifact local to Section FTS, not a constant. Lean writes out the same expansion. The helper def Fast2Sum_round emin prec choice := roundR 2 (FLT_exp emin prec) (Znearest choice) is used by Fast2Sum_result, and the proof of Fast2Sum_correct has a local `let round_flt` with the identical body.",
    "port_difficulty": "n/a",
-   "port_notes": ""
+   "port_notes": "Batch 1B deleted Fast2Sum_round and Fast2Sum_result. Fast2Sum_correct now states the expansion over roundR 2 (FLT_exp emin prec) (Znearest choice) inline, as Rocq's closed statement does, and is anchored (Pff2Flocq.v:65)."
   },
   {
    "id": "src/Pff/Pff2Flocq.v:round_flt@22292",
@@ -1805,7 +1805,7 @@
    "lean_type": "",
    "explanation": "This is a notation artifact local to Section TS, not a constant. Lean writes out the expansion: TwoSum_round emin prec choice := roundR 2 (FLT_exp emin prec) (Znearest choice) feeds TwoSum_result / TwoSum_correct, and the proof has a local `let round_flt` with the same body.",
    "port_difficulty": "n/a",
-   "port_notes": ""
+   "port_notes": "Batch 1B deleted TwoSum_round and TwoSum_result. TwoSum_correct now states the expansion over roundR 2 (FLT_exp emin prec) (Znearest choice) inline, as Rocq's closed statement does, and is anchored (Pff2Flocq.v:200)."
   },
   {
    "id": "src/Pff/Pff2Flocq.v:round_flt@58955",
@@ -1959,7 +1959,7 @@
    "lean_type": "pff_to_R_aux : (beta : ℤ) → [inst : ValidRadix beta] → PffFloat beta → ℝ  (@[reducible], := fun beta [ValidRadix beta] f => F2R f; PffFloat beta := FloatSpec.Core.Defs.FlocqFloat beta)",
    "explanation": "Same definition. Coq's section coercion FtoRradix := FtoR beta takes the radix and returns IZR Fnum * powerRZ beta Fexp. The Lean local bridge pff_to_R_aux in Pff2FlocqAux.lean takes beta with [ValidRadix beta], which stands for Coq's radix type, and returns F2R f = Fnum * beta ^ Fexp. It plays the coercion's role in every Pff2FlocqAux statement (65 uses), for example format_is_pff_format's `pff_to_R_aux beta f = r`. There are two representational differences. (1) The float carrier is the radix-indexed PffFloat beta (= FlocqFloat beta) rather than Coq's unindexed Pff.float. The whole main Lean Pff port translates Pff.float that way (Pff.lean `abbrev float beta := FlocqFloat beta`, and `FtoR` there is also F2R). (2) Lean registers no Coe instance, so callers apply the function explicitly. The unindexed source-faithful alternative is FloatSpec.Pff.Source.FtoR : ℤ → Source.float → ℝ, which is anchored to Pff.FtoR. Restricted to valid radices, it is exactly FtoRradix and agrees with F2R via Source.FtoR_toCore. The Atlas missed the match only because pff_to_R_aux has neither the Coq name nor a @[flocq_source] anchor.",
    "port_difficulty": "trivial",
-   "port_notes": "Only an anchor is missing. Add @[flocq_source \"src/Pff/Pff2FlocqAux.v\" 31 \"FtoRradix\"] to pff_to_R_aux in FloatSpec/src/Pff/Pff2FlocqAux.lean, or rename it to FtoRradix and keep pff_to_R_aux as the local name. Mention the indexed-carrier convention in the docstring."
+   "port_notes": "Done in conventions batch 1B: pff_to_R_aux was renamed to FtoRradix (no alias; every use was rewritten) and anchored at Pff2FlocqAux.v:31, with a docstring on the indexed carrier. The anchor validator and the coq quote check now accept a defining `Coercion` line; a `>->` registration still declares nothing."
   },
   {
    "id": "src/Prop/Div_sqrt_error.v:format@1804",
