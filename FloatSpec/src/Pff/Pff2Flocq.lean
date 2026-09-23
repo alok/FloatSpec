@@ -275,32 +275,32 @@ theorem round_N_opp_sym (emin prec : Int) [Prec_gt_0 prec] (choice : Int → Boo
     simpa [ht] using hsym.symm
   simpa [hchoice_ext] using h
 
--- Coq: `Fast2Sum_correct`
-noncomputable def Fast2Sum_round
-    (emin prec : Int) (choice : Int → Bool) (z : ℝ) : ℝ :=
-  FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
-    (FloatSpec.Core.Generic_fmt.Znearest choice) z
-
-noncomputable def Fast2Sum_result
-    (emin prec : Int) (choice : Int → Bool) (x y : ℝ) : Prop :=
-  let a := Fast2Sum_round emin prec choice (x + y)
-  let b := Fast2Sum_round emin prec choice
-    (y + Fast2Sum_round emin prec choice (x - a))
-  a + b = x + y
-
 /-- Coq: `Fast2Sum_correct`.
 
-For FLT radix-2 inputs `x` and `y`, the Fast2Sum correction term restores the
-exact sum when `|y| <= |x|`. -/
-theorem Fast2Sum_correct (emin prec : Int) [Prec_gt_0 prec]
+For FLT radix-2 inputs `x` and `y` with `|y| ≤ |x|`, the Fast2Sum correction
+term restores the exact sum. Coq's section `Let`s `a := round_flt (x+y)` and
+`b := round_flt (y + round_flt (x-a))` are expanded, as in the closed Rocq
+statement. The section's `Prec_gt_0 prec` context is unused there, so it is
+absent here too; the proof derives it from `1 < prec`. -/
+@[flocq_source "src/Pff/Pff2Flocq.v" 65 "Fast2Sum_correct"]
+theorem Fast2Sum_correct (emin prec : Int)
     (choice : Int → Bool)
-    (hprec : precisionNotZero prec) (hemin : emin ≤ 0)
+    (hprec : 1 < prec) (hemin : emin ≤ 0)
     (hchoice : ∀ t : Int, choice t = ! choice (-(t + 1)))
     (x y : ℝ)
     (hx_fmt : generic_format 2 (FLT_exp emin prec) x)
     (hy_fmt : generic_format 2 (FLT_exp emin prec) y)
     (hAbs : |y| ≤ |x|) :
-    Fast2Sum_result emin prec choice x y := by
+    FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) +
+      FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice)
+        (y + FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+          (FloatSpec.Core.Generic_fmt.Znearest choice)
+          (x - FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+            (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y))) =
+      x + y := by
+  haveI : Prec_gt_0 prec := ⟨by omega⟩
   let round_flt : ℝ → ℝ := fun z =>
     FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
       (FloatSpec.Core.Generic_fmt.Znearest choice) z
@@ -518,42 +518,51 @@ theorem Fast2Sum_correct (emin prec : Int) [Prec_gt_0 prec]
     have hx : x - a = -(a - x) := by ring
     rw [hx]
     exact hsym
-  change Fast2Sum_result emin prec choice x y
-  unfold Fast2Sum_result Fast2Sum_round
   change a + round_flt (y + round_flt (x - a)) = x + y
   rw [hround_x_sub_a]
   have hy_sub : y + -round_flt (a - x) = y - round_flt (a - x) := by ring
   rw [hy_sub, K']
   ring
 
--- Coq: `TwoSum_correct`
-noncomputable def TwoSum_round
-    (emin prec : Int) (choice : Int → Bool) (z : ℝ) : ℝ :=
-  FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
-    (FloatSpec.Core.Generic_fmt.Znearest choice) z
-
-noncomputable def TwoSum_result
-    (emin prec : Int) (choice : Int → Bool) (x y : ℝ) : Prop :=
-  let a := TwoSum_round emin prec choice (x + y)
-  let x' := TwoSum_round emin prec choice (a - x)
-  let dx := TwoSum_round emin prec choice
-    (x - TwoSum_round emin prec choice (a - x'))
-  let dy := TwoSum_round emin prec choice (y - x')
-  let b := TwoSum_round emin prec choice (dx + dy)
-  a + b = x + y
-
 /-- Coq: `TwoSum_correct`.
 
 For FLT radix-2 inputs `x` and `y`, the Knuth/TwoSum correction term restores
-the exact sum. -/
-theorem TwoSum_correct (emin prec : Int) [Prec_gt_0 prec]
+the exact sum. Coq's section `Let`s are expanded, as in the closed Rocq
+statement: `a := round_flt (x+y)`, `x' := round_flt (a-x)`,
+`dx := round_flt (x - round_flt (a-x'))`, `dy := round_flt (y-x')` and
+`b := round_flt (dx+dy)`, with conclusion `a + b = x + y`. The section's
+`Prec_gt_0 prec` context is unused there, so it is absent here too; the proof
+derives it from `1 < prec`. -/
+@[flocq_source "src/Pff/Pff2Flocq.v" 200 "TwoSum_correct"]
+theorem TwoSum_correct (emin prec : Int)
     (choice : Int → Bool)
-    (hprec : precisionNotZero prec) (hemin : emin ≤ 0)
+    (hprec : 1 < prec) (hemin : emin ≤ 0)
     (hchoice : ∀ t : Int, choice t = ! choice (-(t + 1)))
     (x y : ℝ)
     (hx_fmt : generic_format 2 (FLT_exp emin prec) x)
     (hy_fmt : generic_format 2 (FLT_exp emin prec) y) :
-    TwoSum_result emin prec choice x y := by
+    FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) +
+      FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice)
+        (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+            (FloatSpec.Core.Generic_fmt.Znearest choice)
+            (x - FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+              (FloatSpec.Core.Generic_fmt.Znearest choice)
+              (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                  (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) -
+                FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                  (FloatSpec.Core.Generic_fmt.Znearest choice)
+                  (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                    (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) - x))) +
+          FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+            (FloatSpec.Core.Generic_fmt.Znearest choice)
+            (y - FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+              (FloatSpec.Core.Generic_fmt.Znearest choice)
+              (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) - x))) =
+      x + y := by
+  haveI : Prec_gt_0 prec := ⟨by omega⟩
   let round_flt : ℝ → ℝ := fun z =>
     FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
       (FloatSpec.Core.Generic_fmt.Znearest choice) z
@@ -792,8 +801,6 @@ theorem TwoSum_correct (emin prec : Int) [Prec_gt_0 prec]
             (Iminus fy (Iminus (Iplus fx fy) fx))) =
         round_flt (dx + dy) := by
     rw [hIplus_val, hdx, hdy]
-  change TwoSum_result emin prec choice x y
-  unfold TwoSum_result TwoSum_round
   change a + round_flt (dx + dy) = x + y
   rw [← hb]
   calc
