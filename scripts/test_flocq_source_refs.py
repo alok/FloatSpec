@@ -21,6 +21,23 @@ class ReferenceTests(unittest.TestCase):
             self.assertEqual(validator.validate_references([ref], root), [])
             self.assertTrue(validator.validate_references([{**ref, "name": "iter"}], root))
 
+    def test_a_defining_coercion_declares_its_name_but_a_registration_does_not(self):
+        # Pff2FlocqAux.v:31 `Coercion FtoRradix := FtoR beta.` defines a constant; Pff.v's
+        # `Local Coercion FtoRradix : float >-> R.` only registers a section `Let` as a coercion.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "src").mkdir()
+            (root / "src/Probe.v").write_text(
+                "Coercion FtoRradix := FtoR beta.\n"
+                "Local Coercion FtoRradix : float >-> R.\n"
+                "Coercion IZR : Z >-> R.\n")
+            ref = {"lean_name": "probe", "path": "src/Probe.v", "line": 1, "name": "FtoRradix"}
+            self.assertEqual(validator.validate_references([ref], root), [])
+            self.assertTrue(validator.validate_references([{**ref, "name": "FtoR"}], root))
+            self.assertTrue(validator.validate_references([{**ref, "line": 2}], root))
+            self.assertTrue(validator.validate_references(
+                [{**ref, "line": 3, "name": "IZR"}], root))
+
     def test_apostrophes_are_part_of_the_declaration_name(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

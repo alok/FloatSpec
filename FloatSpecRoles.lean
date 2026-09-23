@@ -236,12 +236,15 @@ def vernacularModifiers : List String :=
 `scripts/validate_flocq_source_refs.py`. -/
 def vernacularKeywords : List String :=
   ["Definition", "Fixpoint", "CoFixpoint", "Lemma", "Theorem", "Inductive", "CoInductive",
-   "Record", "Class", "Axiom", "Parameter", "Notation"]
+   "Record", "Class", "Axiom", "Parameter", "Notation", "Coercion"]
 
 /-- Does `line` declare `name` the way an anchored line does: optional modifiers, a vernacular
-keyword, then `name` as a whole identifier? A leading comment or any other text fails. -/
+keyword, then `name` as a whole identifier? A leading comment or any other text fails, and so
+does a line containing `>->`: `Coercion f := body.` defines `f`, but `Coercion f : A >-> B.` only
+registers an existing `f` as a coercion. -/
 def declaresName (line name : String) : Bool := Id.run do
   let isIdentChar (c : Char) := c.isAlphanum || c == '_' || c == '\''
+  if (line.splitOn ">->").length > 1 then return false
   let mut rest := line.toList.dropWhile Char.isWhitespace
   repeat
     let word := rest.takeWhile (!·.isWhitespace)

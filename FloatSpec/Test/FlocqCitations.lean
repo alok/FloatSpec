@@ -293,6 +293,14 @@ run_cmd do
   expectMessages (versoDoc "```coq\nTheorem round_0 :\n  round 0 = 0%R.\n```") #[
     "error: Missing positional argument `flocqAnchor`"]
 
+-- `Coercion f := body.` defines `f` (Pff2FlocqAux.v:31 `FtoRradix`), but `Coercion f : A >-> B.`
+-- only registers an existing `f`, so it declares nothing.
+run_cmd do
+  unless FloatSpec.Roles.declaresName "Coercion FtoRradix := FtoR beta." "FtoRradix" &&
+      !FloatSpec.Roles.declaresName "Local Coercion FtoRradix : float >-> R." "FtoRradix" &&
+      !FloatSpec.Roles.declaresName "Coercion IZR : Z >-> R." "IZR" do
+    throwError "declaresName misreads a Coercion line"
+
 -- In a Markdown docstring the same syntax would be unchecked literal text. The linter flags
 -- the role applied to code, and a `coq` fence even inside a list item, but not the role's name
 -- written as code.

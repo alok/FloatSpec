@@ -27,10 +27,14 @@ SOURCE_REF = re.compile(
     r'@\[flocq_source\s+"(?P<path>src/[^"\n]+\.v)"\s+'
     r'(?P<line>[1-9][0-9]*)\s+"(?P<name>[^"\n]+)"\]'
 )
+# `Coercion f := body.` defines the constant `f` (Pff2FlocqAux.v's `FtoRradix`), whereas
+# `Coercion f : A >-> B.` only registers an existing `f` as a coercion, so a `>->` line never
+# declares its name.
 COQ_DECL = re.compile(
     r"^\s*(?:(?:Local|Global|Program|Polymorphic|Monomorphic)\s+)*"
     r"(?:Definition|Fixpoint|CoFixpoint|Lemma|Theorem|Inductive|CoInductive|"
-    r"Record|Class|Axiom|Parameter|Notation)\s+(?P<name>[A-Za-z_][A-Za-z_0-9']*)(?![A-Za-z_0-9'])"
+    r"Record|Class|Axiom|Parameter|Notation|Coercion)\s+"
+    r"(?P<name>[A-Za-z_][A-Za-z_0-9']*)(?![A-Za-z_0-9'])(?!.*>->)"
 )
 
 
