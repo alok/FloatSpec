@@ -324,7 +324,7 @@ example {beta : Int} [ValidRadix beta] (b : Fbound_skel) (radix : Int) :
 example (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hpBound : pGivesBound beta b p) (hprec : precisionNotZero p)
     (f : PffFloat beta) (hf : PFbounded b f) :
-    generic_format beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) :=
+    generic_format beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) :=
   pff_format_is_format beta b p hpBound hprec f hf
 
 example (b : Fbound_skel) (t : Nat) (pGe : 4 ≤ t) :

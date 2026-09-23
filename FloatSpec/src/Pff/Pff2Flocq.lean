@@ -2265,7 +2265,7 @@ theorem Dekker (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
     have hz' : generic_format beta (FLT_exp (-bnd.dExp) prec) z := by
       simpa [hbndExp] using hz
     have h := format_is_pff_format_can beta bnd prec hpBound hprec z hz'
-    simpa [PFcanonic, pff_to_R_aux, pff_to_flocq, bo] using h
+    simpa [PFcanonic, FtoRradix, pff_to_flocq, bo] using h
   have hround (z : ℝ) :
       ∃ f : FloatSpec.Core.Defs.FlocqFloat beta,
         Fcanonic (beta:=beta) beta bo f ∧
@@ -6106,10 +6106,10 @@ theorem discri_bound_from_pff_delta (emin prec : Int) [Prec_gt_0 prec]
     (d target : ℝ) (fd : PffFloat 2)
     (hprec : 1 < prec)
     (hemin : emin ≤ 0)
-    (hfd_val : pff_to_R_aux 2 fd = d)
+    (hfd_val : FtoRradix 2 fd = d)
     (hfd_bound : PFbounded (make_bound 2 prec emin) fd)
     (hdelta :
-      |pff_to_R_aux 2 fd - target| ≤
+      |FtoRradix 2 fd - target| ≤
         2 * PFulp 2 (make_bound 2 prec emin) prec fd) :
     |d - target| ≤
       2 * ulp 2 (FLT_exp emin prec) d := by
@@ -6129,7 +6129,7 @@ theorem discri_bound_from_pff_delta (emin prec : Int) [Prec_gt_0 prec]
     have h' :
         PFulp 2 (make_bound 2 prec emin) prec fd =
           ulp 2 (FLT_exp (-(make_bound 2 prec emin).dExp) prec)
-            (pff_to_R_aux 2 fd) :=
+            (FtoRradix 2 fd) :=
       Fulp_ulp 2 (make_bound 2 prec emin) prec hpBound hprec fd hfd_bound
     simpa [hbnd_dExp, hfd_val] using h'
   simpa [hfd_val, hFulpUlp] using hdelta
@@ -6315,7 +6315,7 @@ private theorem discri_correct_test_nonexceptional
       FloatSpec.Core.Generic_fmt.roundR] using h
   have hpMagNormal :
       (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fp| := by
+        |FtoRradix 2 fp| := by
     have hpow := FloatSpec.Core.Raux.bpow_le 2
       (emin + prec - 1) (emin + 3 * prec) hbeta (by omega)
     have hle : FloatSpec.Core.Raux.bpow 2 (emin + prec - 1) ≤ |p| :=
@@ -6323,7 +6323,7 @@ private theorem discri_correct_test_nonexceptional
     simpa [hbndExp, hfpAlg, FloatSpec.Core.Raux.bpow] using hle
   have hqMagNormal :
       (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fq| := by
+        |FtoRradix 2 fq| := by
     have hpow := FloatSpec.Core.Raux.bpow_le 2
       (emin + prec - 1) (emin + 3 * prec) hbeta (by omega)
     have hle : FloatSpec.Core.Raux.bpow 2 (emin + prec - 1) ≤ |q| :=
@@ -6347,7 +6347,7 @@ private theorem discri_correct_test_nonexceptional
     simpa [p, q, dp, dq, t, s, d, R, rnd, choice] using
       hdMag hbbNe hacNe hpqNe
   have hftExpGt : emin < ft.Fexp := by
-    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |pff_to_R_aux 2 ft| := by
+    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |FtoRradix 2 ft| := by
       have := le_trans
         (bpow_le_plain 2 (emin + prec) (emin + 2 * prec) hbeta (by omega)) htMag'
       simpa [hftAlg, FloatSpec.Core.Raux.bpow] using this
@@ -6355,14 +6355,14 @@ private theorem discri_correct_test_nonexceptional
       (by simpa [bo] using hftBound)
       hmag
   have hfdExpGt : emin < fd.Fexp := by
-    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |pff_to_R_aux 2 fd| := by
+    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |FtoRradix 2 fd| := by
       simpa [hfdVal, FloatSpec.Core.Raux.bpow] using hdMag'
     exact FloatFexp_gt 2 bnd prec hpBound (by omega) emin fd
       (by simpa [bo] using hfdBound)
       hmag
   have hfdNormal : Fnormal (beta:=2) 2 bo fd := by
     have hmag : (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fd| := by
+        |FtoRradix 2 fd| := by
       have := le_trans
         (bpow_le_plain 2 (emin + prec - 1) (emin + prec) hbeta (by omega)) hdMag'
       simpa [hbndExp, hfdVal, FloatSpec.Core.Raux.bpow] using this
@@ -6379,7 +6379,7 @@ private theorem discri_correct_test_nonexceptional
         hsMag hbbNe hacNe (hsNonexact hsecond)
     right
     have hmag : (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fs| := by
+        |FtoRradix 2 fs| := by
       simpa [hbndExp, hfsAlg, FloatSpec.Core.Raux.bpow] using hsMag'
     simpa [PFnormal, toFboundSkel, bo] using
       CanonicGeNormal 2 bnd prec hpBound hprecNZ fs
