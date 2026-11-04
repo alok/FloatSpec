@@ -60,6 +60,13 @@ lean_lib FloatSpecTests where
   globs := #[.andSubmodules `FloatSpec.Test]
   needs := #[FloatSpecLib]
 
+/-- Worked examples on Lean's native `Float`, fully proved: Sterbenz, Fast2Sum,
+    TwoSum, Dekker's TwoProduct, and error bounds for naive and compensated
+    summation. -/
+lean_lib FloatSpecExamples where
+  globs := #[.andSubmodules `FloatSpec.Examples]
+  needs := #[FloatSpecLib]
+
 /-- Executables -/
 lean_exe floatspec where
   root := `Main

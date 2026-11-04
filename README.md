@@ -79,6 +79,11 @@ bridge with the ported Flocq theorems. It follows the Lean FRO's suggestion
 that float libraries prove equivalence with `Float.Model` and transfer their
 lemmas to `Float` ([Julia Markus Himmel, "Float Q&A", 2026-06-19](https://juliahimmel.de/blog/float-qanda)).
 
+[`FloatSpec/Examples`](FloatSpec/Examples/README.md) uses these theorems on
+real `Float` code: Sterbenz's lemma, Fast2Sum, TwoSum, Dekker's TwoProduct
+without FMA, and error bounds for naive and compensated summation, all fully
+proved (`lake build FloatSpecExamples`).
+
 
 ## Purpose
 

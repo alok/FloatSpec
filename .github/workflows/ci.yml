@@ -56,7 +56,7 @@ jobs:
           # Mathlib's prebuilt cache matches this toolchain.
           use-mathlib-cache: true
           build: true
-          build-args: FloatSpec.Test FloatSpecTests floatspec floatspec_demo
+          build-args: FloatSpec.Test FloatSpecTests FloatSpecExamples floatspec floatspec_demo
           # Build inside the action so its GitHub cache saves completed artifacts.
 
       - name: Cache Rocq toolchain
