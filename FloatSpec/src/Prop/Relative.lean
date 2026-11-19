@@ -7,6 +7,7 @@ import Mathlib.Basic.Real.Basic
 -- Translated from Coq file: flocq/src/Prop/Relative.v
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 variable (beta : Int) [ValidRadix beta]
 
@@ -1484,7 +1485,7 @@ omit [Prec_gt_0 prec] in
 /-- FLT relative error auxiliary -/
 lemma relative_error_FLT_aux (k : Int) (h_bound : emin + prec - 1 < k) :
   prec ≤ k - FLT_exp emin prec k := by
-  simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+  simp [FLT_exp]
   omega
 
 /-- Local magnitude lower bound in the form used by Flocq's `round_FLT_FLX`
@@ -1532,7 +1533,7 @@ private lemma round_FLT_FLX_nearest (x : ℝ) (hβ : 1 < beta)
       FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x =
         FloatSpec.Core.Generic_fmt.cexp beta (FLX_exp prec) x := by
     have hEqExp : FLT_exp emin prec M = FLX_exp prec M := by
-      simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp, FLX_exp, FloatSpec.Core.FLX.FLX_exp,
+      simpa [FLT_exp, FLX_exp, FloatSpec.Core.FLX.FLX_exp,
         max_eq_left hcase]
     unfold FloatSpec.Core.Generic_fmt.cexp
     rw [← hM]
@@ -1867,8 +1868,7 @@ lemma error_N_FLT_aux (x : ℝ) (hβ : 1 < beta) (h_pos : 0 < x) :
       have hmax : max (FloatSpec.Core.Raux.mag beta x - prec) emin = emin := by
         apply max_eq_right
         omega
-      simp [e, fexpFLT, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-        FloatSpec.Core.FLT.FLT_exp, hmax]
+      simp [e, fexpFLT, FloatSpec.Core.Generic_fmt.cexp, FLT_exp, hmax]
     have hscaled : sm * (beta : ℝ) ^ e = x := by
       have htrip := FloatSpec.Core.Generic_fmt.scaled_mantissa_mult_bpow
         (beta := beta) (fexp := fexpFLT) (x := x)
@@ -1964,8 +1964,7 @@ theorem relative_error_N_FLT'_ex (x : ℝ) (hβ : 1 < beta) :
         have hmax : max (FloatSpec.Core.Raux.mag beta x - prec) emin = emin := by
           apply max_eq_right
           omega
-        simp [e, fexpFLT, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-          FloatSpec.Core.FLT.FLT_exp, hmax]
+        simp [e, fexpFLT, FloatSpec.Core.Generic_fmt.cexp, FLT_exp, hmax]
       have hscaled : sm * (beta : ℝ) ^ e = x := by
         have htrip := FloatSpec.Core.Generic_fmt.scaled_mantissa_mult_bpow
           (beta := beta) (fexp := fexpFLT) (x := x)

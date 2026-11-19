@@ -8,6 +8,7 @@ import Batteries.Data.Float.Lemmas
 import Mathlib.Basic.Real.Basic
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 -- Number of bits for the fraction and exponent
 variable (mw ew : Nat)
@@ -684,7 +685,7 @@ private theorem specFloat_bounded_of_bits_subnormal
   unfold specFloat_bounded canonical_mantissa
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   constructor
-  · unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  · unfold FLT_exp
     have hdigits_le : FloatSpec.Core.Digits.Zdigits 2 (n : Int) ≤ (mw : Int) :=
       zdigits_two_le_of_lt_pow hnlt
     apply le_antisymm
@@ -704,7 +705,7 @@ private theorem specFloat_bounded_of_bits_normal
   unfold specFloat_bounded canonical_mantissa
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   constructor
-  · unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  · unfold FLT_exp
     have hzdigits : FloatSpec.Core.Digits.Zdigits 2 (n : Int) = prec := by
       rw [hprec_eq]
       exact zdigits_two_eq_of_pow_bounds hnlow hnlt
@@ -1250,7 +1251,7 @@ def b32_sqrt (mode : RoundingMode) (x : binary32) : binary32 := by
         (FLT_exp (3 - (128 : Int) - (24 : Int)) (24 : Int)) := by
     refine ⟨?_⟩
     intro a b hab
-    simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [FLT_exp]
     omega
   exact Binary.Bsqrt (prec := 24) (emax := 128) unop_nan_pl32 mode x
 
@@ -1266,7 +1267,7 @@ def b32_plus (mode : RoundingMode) (x y : binary32) : binary32 := by
     refine ⟨?_⟩
     ·
       intro a b hab
-      simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+      simp [FLT_exp]
       omega
   exact Binary.Bplus (prec := 24) (emax := 128) binop_nan_pl32 mode x y
 
@@ -1282,7 +1283,7 @@ def b32_minus (mode : RoundingMode) (x y : binary32) : binary32 := by
     refine ⟨?_⟩
     ·
       intro a b hab
-      simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+      simp [FLT_exp]
       omega
   exact Binary.Bminus (prec := 24) (emax := 128) binop_nan_pl32 mode x y
 
@@ -1298,7 +1299,7 @@ def b32_mult (mode : RoundingMode) (x y : binary32) : binary32 := by
     refine ⟨?_⟩
     ·
       intro a b hab
-      simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+      simp [FLT_exp]
       omega
   exact Binary.Bmult (prec := 24) (emax := 128) binop_nan_pl32 mode x y
 
@@ -1313,7 +1314,7 @@ def b32_div (mode : RoundingMode) (x y : binary32) : binary32 := by
         (FLT_exp (3 - (128 : Int) - (24 : Int)) (24 : Int)) := by
     refine ⟨?_⟩
     intro a b hab
-    simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [FLT_exp]
     omega
   exact Binary.Bdiv (prec := 24) (emax := 128) binop_nan_pl32 mode x y
 
@@ -1328,7 +1329,7 @@ def b32_fma (mode : RoundingMode) (x y z : binary32) : binary32 := by
         (FLT_exp (3 - (128 : Int) - (24 : Int)) (24 : Int)) := by
     refine ⟨?_⟩
     intro a b hab
-    simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [FLT_exp]
     omega
   exact Binary.Bfma (prec := 24) (emax := 128) ternop_nan_pl32 mode x y z
 
@@ -1467,7 +1468,7 @@ def b64_sqrt (mode : RoundingMode) (x : binary64) : binary64 := by
         (FLT_exp (3 - (1024 : Int) - (53 : Int)) (53 : Int)) := by
     refine ⟨?_⟩
     intro a b hab
-    simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [FLT_exp]
     grind
   exact Binary.Bsqrt (prec := 53) (emax := 1024) unop_nan_pl64 mode x
 
@@ -1483,7 +1484,7 @@ def b64_plus (mode : RoundingMode) (x y : binary64) : binary64 := by
     refine ⟨?_⟩
     ·
       intro a b hab
-      simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+      simp [FLT_exp]
       grind
   exact Binary.Bplus (prec := 53) (emax := 1024) binop_nan_pl64 mode x y
 
@@ -1499,7 +1500,7 @@ def b64_minus (mode : RoundingMode) (x y : binary64) : binary64 := by
     refine ⟨?_⟩
     ·
       intro a b hab
-      simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+      simp [FLT_exp]
       grind
   exact Binary.Bminus (prec := 53) (emax := 1024) binop_nan_pl64 mode x y
 
@@ -1515,7 +1516,7 @@ def b64_mult (mode : RoundingMode) (x y : binary64) : binary64 := by
     refine ⟨?_⟩
     ·
       intro a b hab
-      simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+      simp [FLT_exp]
       grind
   exact Binary.Bmult (prec := 53) (emax := 1024) binop_nan_pl64 mode x y
 
@@ -1530,7 +1531,7 @@ def b64_div (mode : RoundingMode) (x y : binary64) : binary64 := by
         (FLT_exp (3 - (1024 : Int) - (53 : Int)) (53 : Int)) := by
     refine ⟨?_⟩
     intro a b hab
-    simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [FLT_exp]
     grind
   exact Binary.Bdiv (prec := 53) (emax := 1024) binop_nan_pl64 mode x y
 
@@ -1545,7 +1546,7 @@ def b64_fma (mode : RoundingMode) (x y z : binary64) : binary64 := by
         (FLT_exp (3 - (1024 : Int) - (53 : Int)) (53 : Int)) := by
     refine ⟨?_⟩
     intro a b hab
-    simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [FLT_exp]
     grind
   exact Binary.Bfma (prec := 53) (emax := 1024) ternop_nan_pl64 mode x y z
 
@@ -2016,7 +2017,7 @@ theorem standardFloatOfModel64_model64OfStandardFloat
         have hcanon := canonical_mantissa_of_specFloat_bounded hx'.2
         have heq :
             e = max (FloatSpec.Core.Digits.Zdigits 2 (m : Int) + e - 53) (-1074) := by
-          simpa [canonical_mantissa, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simpa [canonical_mantissa, FLT_exp]
             using eq_of_beq hcanon
         have heMin : e = -1074 := by omega
         have hmModSmall : m % 4503599627370496 = m := by
@@ -2119,7 +2120,7 @@ theorem standardFloatOfModel32_model32OfStandardFloat
         have hcanon := canonical_mantissa_of_specFloat_bounded hx'.2
         have heq :
             e = max (FloatSpec.Core.Digits.Zdigits 2 (m : Int) + e - 24) (-149) := by
-          simpa [canonical_mantissa, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simpa [canonical_mantissa, FLT_exp]
             using eq_of_beq hcanon
         have heMin : e = -149 := by omega
         have hmModSmall : m % 8388608 = m := by

@@ -2,8 +2,8 @@
  "flocq_commit": "7aab8f55bceec0cfafc3b3bc0e77e0dbb5a70c5f",
  "rocq": "9.1",
  "full_audit_base": "6644539f",
- "updated_on": "b8e3b447",
- "anchors": 542,
+ "updated_on": "be865678",
+ "anchors": 545,
  "superseded_rows": [
   "FloatSpec.Calc.Round.round_0",
   "SF2B'"
@@ -329,91 +329,91 @@
    "coq_name": "FLT_exp",
    "lean_name": "FloatSpec.Core.FLT.FLT_exp",
    "verdict": "match",
-   "explanation": "Both are Z -> Z -> Z -> Z. The Lean body is `max (e - prec) emin` and the Coq body is `Z.max (e - prec) emin`, so they agree. The only difference is parameter order: Lean takes (prec emin e) and Coq takes (emin prec e). Lean `FLT_exp prec emin` therefore corresponds to Coq `FLT_exp emin prec`, and every theorem below uses that consistently."
+   "explanation": "Conventions batch 2A. Lean #print: fun emin prec e => max (e - prec) emin : ℤ → ℤ → ℤ → ℤ. Rocq Print: fun emin prec e => Z.max (e - prec) emin, with Arguments FLT_exp (emin prec e). Same binders in the same order and the same body. Batch 2A declared the FLT section variables in Rocq's order, emin then prec (FLT.v:32), so every FloatSpec.Core.FLT declaration now takes emin before prec, and deleted the root Compat abbrev FLT_exp (emin prec) := FloatSpec.Core.FLT.FLT_exp prec emin. There is now one FLT_exp with one argument order."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "FLT_format",
    "lean_name": "FloatSpec.Core.FLT.FLT_format",
    "verdict": "match",
-   "explanation": "Coq defines a one-constructor Inductive, FLT_spec: there exists f : float beta with x = F2R f, Z.abs (Fnum f) < beta ^ prec, and emin <= Fexp f. Lean uses a def with `∃ f : FlocqFloat beta, x = F2R f ∧ |f.Fnum| < Zaux.Zpower beta prec ∧ emin ≤ f.Fexp`, which is the same proposition. Lean `Zpower b e` is `if 0 ≤ e then b ^ e.toNat else 0`, which is Coq Z.pow semantics, including 0 for a negative exponent. F2R is Fnum * beta^Fexp on both sides. Neither side takes Prec_gt_0, and ValidRadix (1 < beta) corresponds to Coq's radix."
+   "explanation": "Conventions batch 2A. Lean FLT_format : ℤ → ℤ → (beta : ℤ) → [ValidRadix beta] → ℝ → Prop now takes emin before prec, as Rocq's radix -> Z -> Z -> R -> Prop (beta emin prec x) does; only beta's position differs (batch 4G). Coq defines a one-constructor Inductive, FLT_spec: there exists f : float beta with x = F2R f, Z.abs (Fnum f) < beta ^ prec, and emin <= Fexp f. Lean uses a def with `∃ f : FlocqFloat beta, x = F2R f ∧ |f.Fnum| < Zaux.Zpower beta prec ∧ emin ≤ f.Fexp`, which is the same proposition. Lean `Zpower b e` is `if 0 ≤ e then b ^ e.toNat else 0`, which is Coq Z.pow semantics, including 0 for a negative exponent. F2R is Fnum * beta^Fexp on both sides. Neither side takes Prec_gt_0, and ValidRadix (1 < beta) corresponds to Coq's radix."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "cexp_FLT_FIX",
    "lean_name": "FloatSpec.Core.FLT.cexp_FLT_FIX",
    "verdict": "match",
-   "explanation": "The hypotheses are the same: x ≠ 0 and |x| < beta^(emin+prec). The conclusion is the same: cexp with FLT_exp equals cexp with FIX_exp emin."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypotheses are the same: x ≠ 0 and |x| < beta^(emin+prec). The conclusion is the same: cexp with FLT_exp equals cexp with FIX_exp emin."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "cexp_FLT_FLX",
    "lean_name": "FloatSpec.Core.FLT.cexp_FLT_FLX",
    "verdict": "match",
-   "explanation": "The hypothesis is the same: beta^(emin+prec-1) ≤ |x|. The conclusion is the same: cexp beta (FLT_exp) x = cexp beta (FLX_exp prec) x. Lean cexp is fexp (mag beta x), as in Coq."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypothesis is the same: beta^(emin+prec-1) ≤ |x|. The conclusion is the same: cexp beta (FLT_exp) x = cexp beta (FLX_exp prec) x. Lean cexp is fexp (mag beta x), as in Coq."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "generic_format_FIX_FLT",
    "lean_name": "FloatSpec.Core.FLT.generic_format_FIX_FLT",
    "verdict": "match",
-   "explanation": "Both state that generic_format with FLT_exp implies generic_format with FIX_exp emin. There are no extra hypotheses on either side. Lean FIX_exp emin is the constant function returning emin, as in Coq."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). Both state that generic_format with FLT_exp implies generic_format with FIX_exp emin. There are no extra hypotheses on either side. Lean FIX_exp emin is the constant function returning emin, as in Coq."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "generic_format_FLT_FLX",
    "lean_name": "FloatSpec.Core.FLT.generic_format_FLT_FLX",
    "verdict": "match",
-   "explanation": "The hypotheses are the same: beta^(emin+prec-1) ≤ |x| and generic_format beta (FLX_exp prec) x. The conclusion is generic_format beta (FLT_exp prec emin) x, which is Coq's FLT_exp emin prec under the swapped argument order. Neither side has a Prec_gt_0 premise."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypotheses are the same: beta^(emin+prec-1) ≤ |x| and generic_format beta (FLX_exp prec) x. The conclusion is generic_format beta (FLT_exp emin prec) x, as in Coq. Neither side has a Prec_gt_0 premise."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "generic_format_FLX_FLT",
    "lean_name": "FloatSpec.Core.FLT.generic_format_FLX_FLT",
    "verdict": "match",
-   "explanation": "Both state that generic_format with FLT_exp implies generic_format with FLX_exp prec. There are no extra premises on either side, and neither takes Prec_gt_0."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). Both state that generic_format with FLT_exp implies generic_format with FLX_exp prec. There are no extra premises on either side, and neither takes Prec_gt_0."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "pred_FLT_exact_shift",
    "lean_name": "FloatSpec.Core.FLT.pred_FLT_exact_shift",
    "verdict": "match",
-   "explanation": "The hypotheses are the same: x ≠ 0, emin+prec+1 ≤ mag beta x, and emin+prec - mag beta x + 1 ≤ e. The conclusion is the same: pred FLT_exp (x*beta^e) = pred FLT_exp x * beta^e. Lean pred is -(succ (-x)), as in Coq."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypotheses are the same: x ≠ 0, emin+prec+1 ≤ mag beta x, and emin+prec - mag beta x + 1 ≤ e. The conclusion is the same: pred FLT_exp (x*beta^e) = pred FLT_exp x * beta^e. Lean pred is -(succ (-x)), as in Coq."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "round_FLT_FLX",
    "lean_name": "FloatSpec.Core.FLT.round_FLT_FLX",
    "verdict": "match",
-   "explanation": "The rnd function is arbitrary (ℝ → ℤ) on both sides; there is no Valid_rnd premise in Coq or Lean. The hypothesis beta^(emin+prec-1) ≤ |x| is the same. Lean round_to_generic is roundR, which computes (rnd (scaled_mantissa x)) * beta^(cexp x). That equals Coq's round, F2R (Float (rnd (scaled_mantissa x)) (cexp x)). The conclusion equates FLT rounding with FLX rounding."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The rnd function is arbitrary (ℝ → ℤ) on both sides; there is no Valid_rnd premise in Coq or Lean. The hypothesis beta^(emin+prec-1) ≤ |x| is the same. Lean round_to_generic is roundR, which computes (rnd (scaled_mantissa x)) * beta^(cexp x). That equals Coq's round, F2R (Float (rnd (scaled_mantissa x)) (cexp x)). The conclusion equates FLT rounding with FLX rounding."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "succ_FLT_exact_shift",
    "lean_name": "FloatSpec.Core.FLT.succ_FLT_exact_shift",
    "verdict": "match",
-   "explanation": "The hypotheses are the same: x ≠ 0, emin+prec+1 ≤ mag beta x, and emin+prec - mag beta x + 1 ≤ e. The conclusion is the same: succ FLT_exp (x*beta^e) = succ FLT_exp x * beta^e."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypotheses are the same: x ≠ 0, emin+prec+1 ≤ mag beta x, and emin+prec - mag beta x + 1 ≤ e. The conclusion is the same: succ FLT_exp (x*beta^e) = succ FLT_exp x * beta^e."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "succ_FLT_exact_shift_pos",
    "lean_name": "FloatSpec.Core.FLT.succ_FLT_exact_shift_pos",
    "verdict": "match",
-   "explanation": "The hypotheses are the same: 0 < x, emin+prec ≤ mag beta x, and emin+prec - mag beta x ≤ e. The conclusion is the same: succ FLT_exp (x*beta^e) = succ FLT_exp x * beta^e. Lean succ and pred_pos mirror Coq's definitions and take no extra instance arguments."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypotheses are the same: 0 < x, emin+prec ≤ mag beta x, and emin+prec - mag beta x ≤ e. The conclusion is the same: succ FLT_exp (x*beta^e) = succ FLT_exp x * beta^e. Lean succ and pred_pos mirror Coq's definitions and take no extra instance arguments."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "ulp_FLT_exact_shift",
    "lean_name": "FloatSpec.Core.FLT.ulp_FLT_exact_shift",
    "verdict": "match",
-   "explanation": "The hypotheses are the same: x ≠ 0, emin+prec ≤ mag beta x, and emin+prec - mag beta x ≤ e. The conclusion is the same: ulp FLT_exp (x * beta^e) = ulp FLT_exp x * beta^e."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypotheses are the same: x ≠ 0, emin+prec ≤ mag beta x, and emin+prec - mag beta x ≤ e. The conclusion is the same: ulp FLT_exp (x * beta^e) = ulp FLT_exp x * beta^e."
   },
   {
    "coq_path": "src/Core/FLT.v",
    "coq_name": "ulp_FLT_le",
    "lean_name": "FloatSpec.Core.FLT.ulp_FLT_le",
    "verdict": "match",
-   "explanation": "The hypothesis is the same: beta^(emin+prec-1) ≤ |x|. The conclusion is the same: ulp beta FLT_exp x ≤ |x| * beta^(1-prec). I checked with pp.explicit that Lean ulp takes only (beta, ValidRadix, fexp, x) and no hidden Valid_exp or Prec_gt_0 instance. Its body mirrors Coq's: the negligible_exp branch at 0, otherwise beta^(cexp x)."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta] and states FloatSpec.Core.FLT.FLT_exp emin prec; Rocq Check binds (beta : radix) (emin prec : Z) and states FLT_exp emin prec. The hypotheses and conclusion are unchanged and still agree; only beta's position differs (batch 4G). The hypothesis is the same: beta^(emin+prec-1) ≤ |x|. The conclusion is the same: ulp beta FLT_exp x ≤ |x| * beta^(1-prec). I checked with pp.explicit that Lean ulp takes only (beta, ValidRadix, fexp, x) and no hidden Valid_exp or Prec_gt_0 instance. Its body mirrors Coq's: the negligible_exp branch at 0, otherwise beta^(cexp x)."
   },
   {
    "coq_path": "src/Core/FLX.v",
@@ -455,21 +455,21 @@
    "coq_name": "FLXN_format_FTZ",
    "lean_name": "FloatSpec.Core.FTZ.FLXN_format_FTZ",
    "verdict": "match",
-   "explanation": "Both state: forall beta emin prec x, FTZ_format x -> FLXN_format beta prec x. Neither side has extra hypotheses; Coq's compiled type drops the section Prec_gt_0, and Lean has no Fact (0 < prec). Lean's FLX.FLXN_format prec beta x is the existential form of Coq's FLXN_format inductive, with the same normalized-mantissa conjuncts. The argument threading is consistent: prec and emin reach FTZ_format, and prec reaches FLXN_format."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta], as Rocq binds (beta : radix) (emin prec : Z); only beta's position differs (batch 4G). Both state: forall beta emin prec x, FTZ_format x -> FLXN_format beta prec x. Neither side has extra hypotheses; Coq's compiled type drops the section Prec_gt_0, and Lean has no Fact (0 < prec). Lean's FLX.FLXN_format prec beta x is the existential form of Coq's FLXN_format inductive, with the same normalized-mantissa conjuncts. The argument threading is consistent: prec and emin reach FTZ_format, and prec reaches FLXN_format."
   },
   {
    "coq_path": "src/Core/FTZ.v",
    "coq_name": "FTZ_exp",
    "lean_name": "FloatSpec.Core.FTZ.FTZ_exp",
    "verdict": "match",
-   "explanation": "Both have type Z -> Z -> Z -> Z. The bodies agree: Coq is `if Zlt_bool (e - prec) emin then emin + prec - 1 else e - prec`, and Lean is `if e - prec < emin then emin + prec - 1 else e - prec`. The parameter order also matches, with Lean (prec emin e) against Coq (emin prec e) after the section variables are reordered. Lean call sites use the order `FTZ_exp prec emin` consistently."
+   "explanation": "Conventions batch 2A. Lean #print: fun emin prec e => if e - prec < emin then emin + prec - 1 else e - prec : ℤ → ℤ → ℤ → ℤ. Rocq Print: fun emin prec e => if Z.ltb (e - prec) emin then emin + prec - 1 else e - prec, with Arguments FTZ_exp (emin prec e). Same binders in the same order: batch 2A declared the FTZ section variables in Rocq's order, emin then prec (FTZ.v:32). Same body: Lean's `if` on the decidable `<` is Rocq's `if Zlt_bool` (exemption E4)."
   },
   {
    "coq_path": "src/Core/FTZ.v",
    "coq_name": "FTZ_format",
    "lean_name": "FloatSpec.Core.FTZ.FTZ_format",
    "verdict": "match",
-   "explanation": "Coq defines this as an inductive with one constructor, FTZ_spec. It takes f : float beta with x = F2R f, (x <> 0 -> Zpower beta (prec-1) <= |Fnum f| < Zpower beta prec), and emin <= Fexp f. Lean states it as an existential over f : FlocqFloat beta with the same three conjuncts. This is logically equivalent, since a single-constructor Prop inductive is the same as an existential. Lean's Zaux.Zpower (b^e.toNat when e >= 0, otherwise 0) agrees with Coq's Zpower/Z.pow, including on negative exponents. The compiled Coq type carries no Prec_gt_0 argument, and neither does the Lean one. The only differences are binder order and radix versus Int + [ValidRadix]."
+   "explanation": "Conventions batch 2A. Lean FTZ_format : ℤ → ℤ → (beta : ℤ) → [ValidRadix beta] → ℝ → Prop now takes emin before prec, as Rocq's radix -> Z -> Z -> R -> Prop (beta emin prec x) does; only beta's position differs (batch 4G). Coq defines this as an inductive with one constructor, FTZ_spec. It takes f : float beta with x = F2R f, (x <> 0 -> Zpower beta (prec-1) <= |Fnum f| < Zpower beta prec), and emin <= Fexp f. Lean states it as an existential over f : FlocqFloat beta with the same three conjuncts. This is logically equivalent, since a single-constructor Prop inductive is the same as an existential. Lean's Zaux.Zpower (b^e.toNat when e >= 0, otherwise 0) agrees with Coq's Zpower/Z.pow, including on negative exponents. The compiled Coq type carries no Prec_gt_0 argument, and neither does the Lean one. The only differences are binder order and radix versus Int + [ValidRadix]."
   },
   {
    "coq_path": "src/Core/FTZ.v",
@@ -483,7 +483,7 @@
    "coq_name": "generic_format_FTZ",
    "lean_name": "FloatSpec.Core.FTZ.generic_format_FTZ",
    "verdict": "match",
-   "explanation": "Both state: forall beta emin prec x, FTZ_format beta emin prec x -> generic_format beta (FTZ_exp emin prec) x. Lean writes this with its own argument order, FTZ_format prec emin beta x -> generic_format beta (FTZ_exp prec emin) x, which is consistent with how its definitions order their parameters. The compiled Coq type has no Prec_gt_0 hypothesis, and the Lean type has no Fact (0 < prec). The conclusion is the same."
+   "explanation": "Conventions batch 2A. Lean #check now binds (emin prec beta : ℤ) [ValidRadix beta], as Rocq binds (beta : radix) (emin prec : Z); only beta's position differs (batch 4G). Both state: forall beta emin prec x, FTZ_format beta emin prec x -> generic_format beta (FTZ_exp emin prec) x. Lean states FTZ_format emin prec beta x -> generic_format beta (FTZ_exp emin prec) x. The compiled Coq type has no Prec_gt_0 hypothesis, and the Lean type has no Fact (0 < prec). The conclusion is the same."
   },
   {
    "coq_path": "src/Core/Generic_fmt.v",
@@ -2010,7 +2010,7 @@
    "coq_name": "canonical_canonical_mantissa",
    "lean_name": "Binary.canonical_canonical_mantissa",
    "verdict": "match",
-   "explanation": "Premise: canonical_mantissa (positiveToNat mx) ex = true, which is Coq's `fexp(Zdigits2 m + e) =? e` with FLT_exp (3-emax-prec) prec. Conclusion: canonical 2 (FLT_exp (3-emax-prec) prec) {Fnum := if sx then -mx else mx, Fexp := ex}. This equals Coq's canonical radix2 (SpecFloat.fexp prec emax) {cond_Zopp sx (Zpos mx), ex}, because SpecFloat.fexp = max(e-prec, emin) with emin = 3-emax-prec, and the root FLT_exp emin prec is Core.FLT.FLT_exp = max(e-prec, emin). The Lean canonical (Fexp = fexp(mag(F2R f))) is Coq's canonical. Neither side has instance hypotheses."
+   "explanation": "Premise: canonical_mantissa (positiveToNat mx) ex = true, which is Coq's `fexp(Zdigits2 m + e) =? e` with FLT_exp (3-emax-prec) prec. Conclusion: canonical 2 (FLT_exp (3-emax-prec) prec) {Fnum := if sx then -mx else mx, Fexp := ex}. This equals Coq's canonical radix2 (SpecFloat.fexp prec emax) {cond_Zopp sx (Zpos mx), ex}, because SpecFloat.fexp = max(e-prec, emin) with emin = 3-emax-prec, and FloatSpec.Core.FLT.FLT_exp emin prec = max(e-prec, emin) (Rocq's argument order since conventions batch 2A, which deleted the root Compat alias this statement used before; the compiled statement is otherwise unchanged). The Lean canonical (Fexp = fexp(mag(F2R f))) is Coq's canonical. Neither side has instance hypotheses."
   },
   {
    "coq_path": "src/IEEE754/Binary.v",
@@ -2956,7 +2956,7 @@
    "coq_name": "mult_error_FLT_ge_bpow'",
    "lean_name": "mult_error_FLT_ge_bpow'",
    "verdict": "match",
-   "explanation": "The two statements say the same thing. Both assume a and b are in FLT format and that a*b = 0 or bpow beta e <= |a*b|. Both conclude that the nearest-even rounding error of a*b is either 0 or at least bpow beta (e+1-2*prec) in absolute value. The Lean side's `let rnd := Znearest (fun t => !decide (2 ∣ t))` is Coq's `ZnearestE`, which is defined as `Znearest (fun x => negb (Z.even x))` in Round_NE.v:26; `decide (2 ∣ t)` holds exactly when `Z.even t` is true. Lean's `Znearest` (Generic_fmt.lean:1927) uses the same Rcompare/floor/ceil case split as Coq's. `roundR` (Generic_fmt.lean:2639) computes `(rnd (scaled_mantissa x)) * beta^(cexp x)`, which is Coq's `round`, i.e. F2R of that float. Lean also takes an extra explicit hypothesis `hβ : 1 < beta`. It adds no real assumption, because the `[ValidRadix beta]` instance already contains `valid : 1 < beta` (Defs.lean:46), just as Coq's `radix` type carries 2 <= beta. The Coq lemma has no other section hypotheses (for example, no prec > 0). The Lean proof uses only the standard axioms and no sorry."
+   "explanation": "The two statements say the same thing. Both assume a and b are in FLT format and that a*b = 0 or bpow beta e <= |a*b|. Both conclude that the nearest-even rounding error of a*b is either 0 or at least bpow beta (e+1-2*prec) in absolute value. The Lean side's `let rnd := Znearest (fun t => !decide (2 ∣ t))` is Coq's `ZnearestE`, which is defined as `Znearest (fun x => negb (Z.even x))` in Round_NE.v:26; `decide (2 ∣ t)` holds exactly when `Z.even t` is true. Lean's `Znearest` (Generic_fmt.lean:1927) uses the same Rcompare/floor/ceil case split as Coq's. `roundR` (Generic_fmt.lean:2639) computes `(rnd (scaled_mantissa x)) * beta^(cexp x)`, which is Coq's `round`, i.e. F2R of that float. Lean also takes an extra explicit hypothesis `hβ : 1 < beta`. It adds no real assumption, because the `[ValidRadix beta]` instance already contains `valid : 1 < beta` (Defs.lean:46), just as Coq's `radix` type carries 2 <= beta. The Coq lemma has no other section hypotheses (for example, no prec > 0). The Lean proof uses only the standard axioms and no sorry. Conventions batch 2A: FLT_exp now names FloatSpec.Core.FLT.FLT_exp emin prec, in Rocq's argument order, instead of the deleted Compat root abbrev with the same meaning; Lean #check binds (beta emin prec) as Rocq Check does."
   },
   {
    "coq_path": "src/Pff/Pff2FlocqAux.v",
@@ -3026,7 +3026,7 @@
    "coq_name": "mult_bpow_exact_FLT",
    "lean_name": "mult_bpow_exact_FLT",
    "verdict": "match",
-   "explanation": "Same statement: format x -> emin + prec - mag beta x <= e -> format (x * bpow e) in FLT_exp emin prec. The FLT_exp order is correct (Compat abbrev = max (e - prec) emin). mag is Compat's alias for Raux.mag, which is floor(log|x|/log beta)+1 and 1 at zero, the same as Coq's concrete mag witness. The extra hβ : 1 < beta is implied by [ValidRadix beta]."
+   "explanation": "Same statement: format x -> emin + prec - mag beta x <= e -> format (x * bpow e) in FLT_exp emin prec. Since conventions batch 2A the statement names FloatSpec.Core.FLT.FLT_exp emin prec = max (e - prec) emin directly, in Rocq's argument order (the Compat root abbrev is gone). The theorem's own binders are (beta prec emin), where Rocq has (beta emin prec), because Mult_error.lean declares prec before emin. mag is Compat's alias for Raux.mag, which is floor(log|x|/log beta)+1 and 1 at zero, the same as Coq's concrete mag witness. The extra hβ : 1 < beta is implied by [ValidRadix beta]."
   },
   {
    "coq_path": "src/Prop/Mult_error.v",
@@ -3040,14 +3040,14 @@
    "coq_name": "mult_bpow_pos_exact_FLT",
    "lean_name": "mult_bpow_pos_exact_FLT",
    "verdict": "match",
-   "explanation": "Same statement: format x -> 0 <= e -> format (x * bpow e) for FLT_exp emin prec (the argument order is correct via the Compat abbrev). The only difference is the redundant hβ : 1 < beta, which [ValidRadix beta] already gives. Prec_gt_0 is absent on both sides."
+   "explanation": "Same statement: format x -> 0 <= e -> format (x * bpow e) for FLT_exp emin prec (FloatSpec.Core.FLT.FLT_exp in Rocq's argument order since conventions batch 2A, which deleted the Compat root abbrev). The theorem's own binders are (beta prec emin), where Rocq has (beta emin prec). The only difference is the redundant hβ : 1 < beta, which [ValidRadix beta] already gives. Prec_gt_0 is absent on both sides."
   },
   {
    "coq_path": "src/Prop/Mult_error.v",
    "coq_name": "mult_error_FLT_ge_bpow",
    "lean_name": "mult_error_FLT_ge_bpow",
    "verdict": "match",
-   "explanation": "Same hypotheses and conclusion: Valid_rnd rnd (a Lean instance, a Coq Context), format x, format y, bpow(e+2*prec-1) <= |x*y|, and round(x*y) - x*y <> 0. The conclusion is bpow e <= |round(x*y) - x*y| on both sides. The FLT_exp argument order is correct: Compat's FLT_exp emin prec unfolds to FloatSpec.Core.FLT.FLT_exp prec emin = max (e - prec) emin, which is Coq's FLT_exp emin prec. Lean's roundR is rnd(scaled_mantissa) * beta^cexp, the same as Coq's round = F2R (Float (rnd (scaled_mantissa x)) (cexp x)). Lean's Valid_rnd has the same two fields (Zrnd_le, Zrnd_IZR). The extra hβ : 1 < beta follows from ValidRadix. Prec_gt_0 is absent on both sides."
+   "explanation": "Same hypotheses and conclusion: Valid_rnd rnd (a Lean instance, a Coq Context), format x, format y, bpow(e+2*prec-1) <= |x*y|, and round(x*y) - x*y <> 0. The conclusion is bpow e <= |round(x*y) - x*y| on both sides. Since conventions batch 2A the statement names FloatSpec.Core.FLT.FLT_exp emin prec = max (e - prec) emin directly, Coq's FLT_exp emin prec (the Compat root abbrev is gone). The theorem's own binders are (beta prec rnd emin), where Rocq has (beta emin prec rnd). Lean's roundR is rnd(scaled_mantissa) * beta^cexp, the same as Coq's round = F2R (Float (rnd (scaled_mantissa x)) (cexp x)). Lean's Valid_rnd has the same two fields (Zrnd_le, Zrnd_IZR). The extra hβ : 1 < beta follows from ValidRadix. Prec_gt_0 is absent on both sides."
   },
   {
    "coq_path": "src/Prop/Plus_error.v",
@@ -3818,6 +3818,27 @@
    "lean_name": "FloatSpec.Core.Zaux.negb_Zlt_bool",
    "verdict": "match",
    "explanation": "Conventions batch 1E. Lean #check: ∀ (x y : ℤ), (!Zlt_bool x y) = Zle_bool y x. Rocq Check: forall x y : BinNums.Z, negb (BinInt.Z.ltb x y) = BinInt.Z.leb y x. negb is Lean's !. The Lean statement is now parenthesized as Rocq's negb (Zlt_bool x y) = Zle_bool y x (the unparenthesized form parsed as a negated equality). Rocq's Stdlib notations Zeq_bool/Zle_bool/Zlt_bool unfold to Z.eqb/Z.leb/Z.ltb, which the port defines as the Boolean decisions of =, <= and < on Int (equal on every input)."
+  },
+  {
+   "coq_path": "src/Pff/Pff2Flocq.v",
+   "coq_name": "Fast2Sum_correct",
+   "lean_name": "Fast2Sum_correct",
+   "verdict": "match",
+   "explanation": "Conventions batch 1B. Lean #check: ∀ (emin prec : ℤ) (choice : ℤ → Bool), 1 < prec → emin ≤ 0 → (∀ t, choice t = !choice (-(t + 1))) → ∀ (x y : ℝ), generic_format 2 (FLT_exp emin prec) x → generic_format 2 (FLT_exp emin prec) y → |y| ≤ |x| → roundR 2 (FLT_exp emin prec) (Znearest choice) (x + y) + roundR 2 (FLT_exp emin prec) (Znearest choice) (y + roundR 2 (FLT_exp emin prec) (Znearest choice) (x - roundR 2 (FLT_exp emin prec) (Znearest choice) (x + y))) = x + y. Rocq Check: the same, with Rabs y <= Rabs x and round radix2 (FLT_exp emin prec) (Znearest choice); the section Lets a := round_flt (x+y) and b := round_flt (y + round_flt (x-a)) are expanded on both sides. Same binders in the same order: emin prec : Z, choice : Z -> bool, then 1 < prec (Coq's section hypothesis precisionNotZero), emin <= 0 (emin_neg), the choice symmetry choice x = negb (choice (-(x+1))) (choice_sym; negb is Lean's !), x y : R, and the two format hypotheses (Fx, Fy). Rocq's discharge drops the section context Prec_gt_0 prec because nothing uses it, and the Lean statement has no Prec_gt_0 either (its proof rebuilds the instance from 1 < prec). FloatSpec.Core.Generic_fmt.roundR is Flocq's round (Lean name until batch 4A), the literal 2 is radix2, generic_format is the root abbrev of Core generic_format, and FLT_exp is FloatSpec.Core.FLT.FLT_exp, which takes Coq's argument order since conventions batch 2A (before, it was the deleted root abbrev FLT_exp emin prec := FloatSpec.Core.FLT.FLT_exp prec emin, with the same meaning). The statement was restated to this form in this batch; it used to conclude a Lean-only Prop wrapper Fast2Sum_result under an extra [Prec_gt_0 prec] and the Lean-only precisionNotZero prec (definitionally 1 < prec)."
+  },
+  {
+   "coq_path": "src/Pff/Pff2Flocq.v",
+   "coq_name": "TwoSum_correct",
+   "lean_name": "TwoSum_correct",
+   "verdict": "match",
+   "explanation": "Conventions batch 1B. Lean #check: ∀ (emin prec : ℤ) (choice : ℤ → Bool), 1 < prec → emin ≤ 0 → (∀ t, choice t = !choice (-(t + 1))) → ∀ (x y : ℝ), generic_format 2 (FLT_exp emin prec) x → generic_format 2 (FLT_exp emin prec) y → R (x + y) + R (R (x - R (R (x + y) - R (R (x + y) - x))) + R (y - R (R (x + y) - x))) = x + y, writing R for roundR 2 (FLT_exp emin prec) (Znearest choice). Rocq Check prints the identical expansion over round radix2 (FLT_exp emin prec) (Znearest choice): the section Lets a := R (x+y), x' := R (a-x), dx := R (x - R (a-x')), dy := R (y-x') and b := R (dx+dy), with conclusion a+b = x+y. There is no |y| <= |x| premise on either side. Same binders in the same order: emin prec : Z, choice : Z -> bool, then 1 < prec (Coq's section hypothesis precisionNotZero), emin <= 0 (emin_neg), the choice symmetry choice x = negb (choice (-(x+1))) (choice_sym; negb is Lean's !), x y : R, and the two format hypotheses (Fx, Fy). Rocq's discharge drops the section context Prec_gt_0 prec because nothing uses it, and the Lean statement has no Prec_gt_0 either (its proof rebuilds the instance from 1 < prec). FloatSpec.Core.Generic_fmt.roundR is Flocq's round (Lean name until batch 4A), the literal 2 is radix2, generic_format is the root abbrev of Core generic_format, and FLT_exp is FloatSpec.Core.FLT.FLT_exp, which takes Coq's argument order since conventions batch 2A (before, it was the deleted root abbrev FLT_exp emin prec := FloatSpec.Core.FLT.FLT_exp prec emin, with the same meaning). The statement was restated to this form in this batch; it used to conclude a Lean-only Prop wrapper TwoSum_result under an extra [Prec_gt_0 prec] and the Lean-only precisionNotZero prec."
+  },
+  {
+   "coq_path": "src/Pff/Pff2FlocqAux.v",
+   "coq_name": "FtoRradix",
+   "lean_name": "FtoRradix",
+   "verdict": "match",
+   "explanation": "Conventions batch 1B (renamed from pff_to_R_aux, the classification file's renamed-match item). Lean: FtoRradix : (beta : ℤ) → [ValidRadix beta] → PffFloat beta → ℝ, a reducible definition with body fun beta x => F2R x. Rocq: FtoRradix : radix -> Pff.float -> R := fun beta => Pff.FtoR (radix_val beta), with Arguments FtoRradix beta x, declared by `Coercion FtoRradix := FtoR beta.` (Pff2FlocqAux.v:31; the anchor validator accepts a defining Coercion since this batch). The arguments are the same and in the same order: beta with [ValidRadix beta] is the port's radix (E5), and PffFloat beta is the radix-indexed Pff float (the Core FlocqFloat beta) that the whole Lean Pff layer uses for Pff.float. The bodies agree: Lean's Pff FtoR on that carrier is F2R, so FtoRradix beta x = FtoR x and FtoRradix beta x = ↑x.Fnum * ↑beta ^ x.Fexp both hold by rfl, which is Coq's IZR (Fnum x) * powerRZ (IZR beta) (Fexp x). Lean registers no coercion, so callers apply it explicitly. The indexed carrier is the Pff-wide convention that batch 5B moves onto the Source carrier."
   }
  ]
 }

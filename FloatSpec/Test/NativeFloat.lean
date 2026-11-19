@@ -11,6 +11,7 @@ inputs. -/
 
 namespace FloatSpec.Test.NativeFloat
 
+open FloatSpec.Core.FLT (FLT_exp)
 open FloatSpec.IEEE754.BinarySingleNaN.Source (mode round_mode)
 
 section Float64

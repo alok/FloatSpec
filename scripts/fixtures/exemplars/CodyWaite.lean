@@ -22,8 +22,8 @@ instance : Prec_gt_0 53 := ⟨by decide⟩
 
 abbrev F := FlocqFloat 2
 
-/-- Flocq's `FLT_exp (-1074) 53`; the FloatSpec port takes `prec` first. -/
-def fexp := FLT.FLT_exp 53 (-1074)
+/-- Flocq's `FLT_exp (-1074) 53`. -/
+def fexp := FLT.FLT_exp (-1074) 53
 def add (x y : F) := plus 2 fexp rnd_NE x y
 def sub (x y : F) := plus 2 fexp rnd_NE x (Operations.Fopp 2 y)
 def mul (x y : F) := mult 2 fexp rnd_NE x y

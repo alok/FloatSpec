@@ -51,10 +51,6 @@ noncomputable abbrev cexp (beta : Int) [ValidRadix beta] (fexp : Int → Int) (x
 abbrev FLX_exp (prec : Int) : Int → Int :=
   FloatSpec.Core.FLX.FLX_exp prec
 
-/-- Bridge: FLT exponent function in root namespace -/
-abbrev FLT_exp (emin prec : Int) : Int → Int :=
-  FloatSpec.Core.FLT.FLT_exp prec emin
-
 -- Namespace aliases so existing references like `FloatSpec.Compat.Ztrunc` work.
 namespace FloatSpec.Compat
 /-- Namespace alias for {name}`Ztrunc`. -/

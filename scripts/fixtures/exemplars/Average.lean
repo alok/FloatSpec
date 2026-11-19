@@ -24,8 +24,8 @@ section Average
 
 variable (emin prec : Int) [Prec_gt_0 prec]
 
-/-- Flocq's `FLT_exp emin prec`; the FloatSpec port takes `prec` first. -/
-def fexp := FLT.FLT_exp prec emin
+/-- Flocq's `FLT_exp emin prec`. -/
+def fexp := FLT.FLT_exp emin prec
 def two : F := ⟨2, 0⟩
 
 def avg_naive (x y : F) : F :=

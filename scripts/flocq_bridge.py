@@ -1080,7 +1080,7 @@ def expressions(case: Case) -> tuple[str, str]:
     if op == "formats":
         emin, prec, exponent = a
         return (f"[FIX.FIX_exp {emin} {exponent}, FLX.FLX_exp {prec} {exponent}, "
-                f"FLT.FLT_exp {prec} {emin} {exponent}, FTZ.FTZ_exp {prec} {emin} {exponent}]",
+                f"FLT.FLT_exp {emin} {prec} {exponent}, FTZ.FTZ_exp {emin} {prec} {exponent}]",
                 f"[FIX_exp {emin} {exponent}; FLX_exp {prec} {exponent}; "
                 f"FLT_exp {emin} {prec} {exponent}; FTZ_exp {emin} {prec} {exponent}]")
     if op == "digits":
@@ -1117,7 +1117,7 @@ def expressions(case: Case) -> tuple[str, str]:
             return " ++ ".join(lean), " ++ ".join(coq)
         emin, prec, fmt = a[5], a[6], case.args[7]
         f_l = (f"FIX.FIX_exp {emin}", f"FLX.FLX_exp {prec}",
-               f"FLT.FLT_exp {prec} {emin}", f"FTZ.FTZ_exp {prec} {emin}")[fmt]
+               f"FLT.FLT_exp {emin} {prec}", f"FTZ.FTZ_exp {emin} {prec}")[fmt]
         f_c = (f"FIX_exp {emin}", f"FLX_exp {prec}",
                f"FLT_exp {emin} {prec}", f"FTZ_exp {emin} {prec}")[fmt]
         lean = [f"triple (Plus.Fplus {base_l} ({f_l}) {x_l} {y_l})",

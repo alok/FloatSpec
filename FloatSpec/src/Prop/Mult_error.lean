@@ -10,6 +10,7 @@ import Mathlib.Basic.Real.Basic
 
 open Real
 open FloatSpec.Core.Defs
+open FloatSpec.Core.FLT (FLT_exp)
 
 variable (beta : Int) [ValidRadix beta]
 variable (hβ : 1 < beta)
@@ -746,11 +747,9 @@ theorem mult_error_FLT_ge_bpow (x y : ℝ) (e : Int)
     simpa using h
   have he_le_ep : e ≤ ep := by
     have hex_le : FloatSpec.Core.Raux.mag beta x - prec ≤ ex := by
-      simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-        FloatSpec.Core.FLT.FLT_exp]
+      simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
     have hey_le : FloatSpec.Core.Raux.mag beta y - prec ≤ ey := by
-      simp [ey, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-        FloatSpec.Core.FLT.FLT_exp]
+      simp [ey, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
     omega
   have hbpow_le_ep :
       FloatSpec.Core.Raux.bpow beta e ≤ FloatSpec.Core.Raux.bpow beta ep := by
@@ -819,7 +818,7 @@ lemma mult_bpow_exact_FLT (x : ℝ) (e : Int)
       rw [hpow]
       exact FloatSpec.Calc.Sqrt.mag_mult_bpow_eq beta x n hx0 hβ
     have hflt_left :
-        emin ≤ FloatSpec.Core.FLT.FLT_exp prec emin
+        emin ≤ FloatSpec.Core.FLT.FLT_exp emin prec
           (FloatSpec.Core.Raux.mag beta x + n) := by
       simp [FloatSpec.Core.FLT.FLT_exp]
     have hflt_right :
@@ -827,13 +826,12 @@ lemma mult_bpow_exact_FLT (x : ℝ) (e : Int)
       have hleft : FloatSpec.Core.Raux.mag beta x - prec ≤ ex := by
         have hex_def :
             ex = max (FloatSpec.Core.Raux.mag beta x - prec) emin := by
-          simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-            FloatSpec.Core.FLT.FLT_exp]
+          simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
         rw [hex_def]
         exact le_max_left _ _
       grind
     have hflt_bound :
-        FloatSpec.Core.FLT.FLT_exp prec emin
+        FloatSpec.Core.FLT.FLT_exp emin prec
             (FloatSpec.Core.Raux.mag beta x + n) ≤ ex + n := by
       have hemin_le : emin ≤ ex + n := by
         have hbound' : emin + prec - FloatSpec.Core.Raux.mag beta x ≤ n := by
@@ -848,11 +846,11 @@ lemma mult_bpow_exact_FLT (x : ℝ) (e : Int)
       calc
         FloatSpec.Core.Generic_fmt.cexp beta fexp
             (x * FloatSpec.Core.Raux.bpow beta e)
-            = FloatSpec.Core.FLT.FLT_exp prec emin
+            = FloatSpec.Core.FLT.FLT_exp emin prec
                 (FloatSpec.Core.Raux.mag beta
                   (x * FloatSpec.Core.Raux.bpow beta e)) := by
                 simp [FloatSpec.Core.Generic_fmt.cexp, fexp, FLT_exp]
-        _ = FloatSpec.Core.FLT.FLT_exp prec emin
+        _ = FloatSpec.Core.FLT.FLT_exp emin prec
               (FloatSpec.Core.Raux.mag beta x + n) := by
                 rw [hmag]
         _ ≤ ex + n := hflt_bound
@@ -914,19 +912,17 @@ lemma mult_bpow_pos_exact_FLT (x : ℝ) (e : Int)
       have hleft : FloatSpec.Core.Raux.mag beta x - prec ≤ ex := by
         have hex_def :
             ex = max (FloatSpec.Core.Raux.mag beta x - prec) emin := by
-          simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-            FloatSpec.Core.FLT.FLT_exp]
+          simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
         rw [hex_def]
         exact le_max_left _ _
       grind
     have hflt_bound :
-        FloatSpec.Core.FLT.FLT_exp prec emin
+        FloatSpec.Core.FLT.FLT_exp emin prec
             (FloatSpec.Core.Raux.mag beta x + n) ≤ ex + n := by
       have hemin_le : emin ≤ ex + n := by
         have hex_def :
             ex = max (FloatSpec.Core.Raux.mag beta x - prec) emin := by
-          simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-            FloatSpec.Core.FLT.FLT_exp]
+          simp [ex, fexp, FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
         have hemin_ex : emin ≤ ex := by
           rw [hex_def]
           exact le_max_right _ _
@@ -943,11 +939,11 @@ lemma mult_bpow_pos_exact_FLT (x : ℝ) (e : Int)
       calc
         FloatSpec.Core.Generic_fmt.cexp beta fexp
             (x * FloatSpec.Core.Raux.bpow beta e)
-            = FloatSpec.Core.FLT.FLT_exp prec emin
+            = FloatSpec.Core.FLT.FLT_exp emin prec
                 (FloatSpec.Core.Raux.mag beta
                   (x * FloatSpec.Core.Raux.bpow beta e)) := by
                 simp [FloatSpec.Core.Generic_fmt.cexp, fexp, FLT_exp]
-        _ = FloatSpec.Core.FLT.FLT_exp prec emin
+        _ = FloatSpec.Core.FLT.FLT_exp emin prec
               (FloatSpec.Core.Raux.mag beta x + n) := by
                 rw [hmag]
         _ ≤ ex + n := hflt_bound

@@ -45,6 +45,7 @@ precision 24 and `emax = 128`: exponent function `FLT_exp (-149) 24`, overflow
 bound `2 ^ 128`, `|ε| ≤ 2 ^ (-24)` and `|η| ≤ 2 ^ (-150)`.
 -/
 
+open FloatSpec.Core.FLT (FLT_exp)
 open FloatSpec.IEEE754.BinarySingleNaN.Source (mode round_mode)
 
 namespace FloatSpec.IEEE754.NativeFloat

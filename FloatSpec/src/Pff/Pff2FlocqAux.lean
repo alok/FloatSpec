@@ -9,6 +9,7 @@ import FloatSpec.Linter.CoqSourceLinter
 -- Translated from Coq file: flocq/src/Pff/Pff2FlocqAux.v
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 set_option linter.style.haveILetI false
 
@@ -37,11 +38,17 @@ def Bound (vnum dexp : Int)
 
 -- Use the existing `Zpower_nat` defined in `Pff.lean` to avoid duplication.
 
--- Local bridge used by this auxiliary leaf. Keeping it here avoids importing
--- `Pff2Flocq`, which still contains deferred theorem bodies.
-noncomputable abbrev pff_to_R_aux (beta : Int) [ValidRadix beta]
-    (f : PffFloat beta) : ℝ :=
-  _root_.F2R f
+/-- Coq (`Pff2FlocqAux.v`): `FtoRradix`, the section coercion
+`FtoR beta : Pff.float -> R`.
+
+Coq registers it as a coercion; Lean applies it explicitly. The Pff float of
+this layer is the radix-indexed `PffFloat beta` (the Core `FlocqFloat beta`),
+whose Pff `FtoR` is `F2R`, so the value is `Fnum x * beta ^ Fexp x`, Coq's
+`IZR (Fnum x) * powerRZ (IZR beta) (Fexp x)`. -/
+@[flocq_source "src/Pff/Pff2FlocqAux.v" 31 "FtoRradix"]
+noncomputable abbrev FtoRradix (beta : Int) [ValidRadix beta]
+    (x : PffFloat beta) : ℝ :=
+  _root_.F2R x
 
 /-- Coq (`Pff2FlocqAux.v`): `FtoR_F2R`.
 
@@ -51,10 +58,10 @@ theorem FtoR_F2R (beta : Int) [ValidRadix beta] (f : PffFloat beta)
     (g : FloatSpec.Core.Defs.FlocqFloat beta)
     (hnum : f.Fnum = g.Fnum)
     (hexp : f.Fexp = g.Fexp) :
-    pff_to_R_aux beta f = _root_.F2R (beta := beta) g := by
+    FtoRradix beta f = _root_.F2R (beta := beta) g := by
   cases f
   cases g
-  simp_all [pff_to_R_aux, _root_.F2R, FloatSpec.Core.Defs.F2R]
+  simp_all [FtoRradix, _root_.F2R, FloatSpec.Core.Defs.F2R]
 
 -- A canonical radix-2 constant
 def radix2 : Int := 2
@@ -175,7 +182,7 @@ theorem pdGivesBound : bdouble.vNum = Zpower_nat 2 53 := by
 /-- FLT_exp lower bound: k - p ≤ FLT_exp emin p k. -/
 private lemma FLT_exp_ge_mag_sub_p (emin p k : Int) :
     k - p ≤ FLT_exp emin p k := by
-  unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  unfold FLT_exp
   exact le_max_left _ _
 
 /-- Helper: Ztrunc 0 = 0 -/
@@ -333,9 +340,9 @@ theorem format_is_pff_format' (beta : Int) [ValidRadix beta] (b : Fbound) (p : I
     -- By definition of FLT_exp, cexp = max(mag - p, emin) where emin = -b.dExp
     -- So cexp ≥ emin = -b.dExp
     -- cexp beta fexp r = fexp (mag beta r) = FLT_exp (-b.dExp) p (mag beta r)
-    -- FLT_exp emin prec e = FloatSpec.Core.FLT.FLT_exp prec emin e = max (e - prec) emin
+    -- FLT_exp emin prec e = max (e - prec) emin
     -- So FLT_exp (-b.dExp) p (mag beta r) = max (mag beta r - p) (-b.dExp) ≥ -b.dExp
-    unfold cexp FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold cexp FLT_exp
     exact le_max_right _ _
 
 /-- Coq: `format_is_pff_format` — from `generic_format` derive the existence of a bounded Pff float
@@ -345,12 +352,12 @@ theorem format_is_pff_format' (beta : Int) [ValidRadix beta] (b : Fbound) (p : I
 theorem format_is_pff_format (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hbound : pGivesBound beta b p) (hprec : precisionNotZero p) (r : ℝ)
     (hfmt : generic_format beta (FLT_exp (-b.dExp) p) r) :
-    ∃ f : PffFloat beta, pff_to_R_aux beta f = r ∧ PFbounded b f := by
+    ∃ f : PffFloat beta, FtoRradix beta f = r ∧ PFbounded b f := by
   -- We use mk_from_generic as the witness
   use mk_from_generic beta b p r
   constructor
-  · -- Show pff_to_R_aux beta (mk_from_generic beta b p r) = r
-    unfold pff_to_R_aux mk_from_generic
+  · -- Show FtoRradix beta (mk_from_generic beta b p r) = r
+    unfold FtoRradix mk_from_generic
     have hfmt' : generic_format beta (FLT_exp (-b.dExp) p) r := hfmt
     simp only [generic_format, FloatSpec.Core.Generic_fmt.scaled_mantissa,
                FloatSpec.Core.Generic_fmt.cexp] at hfmt'
@@ -371,26 +378,26 @@ theorem format_is_flocq_bounded (beta : Int) [ValidRadix beta] (b : Fbound) (p :
       Fbounded (beta:=beta) (toFboundSkel b) f := by
   rcases format_is_pff_format beta b p hbound hprec r hfmt with ⟨fp, hval, hbounded⟩
   refine ⟨pff_to_flocq beta fp, ?_, ?_⟩
-  · change pff_to_R_aux beta fp = r
+  · change FtoRradix beta fp = r
     exact hval
   · exact PFbounded_to_Fbounded beta b fp hbounded
 
 /-- Coq: `pff_format_is_format` — from `Fbounded b f`, obtain
 `generic_format beta (FLT_exp (-dExp b) p) (FtoR beta f)`, stated through the
-`pff_to_R_aux` bridge. The two Coq section hypotheses are explicit arguments.
+`FtoRradix` bridge. The two Coq section hypotheses are explicit arguments.
 
 The key insight is that generic format for FLT requires finding a float representation with:
 1. Mantissa bounded by `beta^p`
 2. Exponent at least `emin` (= `-dExp b`)
 
 The PFbounded hypothesis gives us exactly these bounds, so we can use `generic_format_F2R`
-to conclude that `pff_to_R_aux beta f` is in generic format. -/
+to conclude that `FtoRradix beta f` is in generic format. -/
 theorem pff_format_is_format (beta : Int) [ValidRadix beta]
     (b : Fbound) (p : Int)
     (hbound_eq : pGivesBound beta b p)
     (hprec : precisionNotZero p)
     (f : PffFloat beta) (hbounded : PFbounded b f) :
-    generic_format beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) := by
+    generic_format beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) := by
   letI : Prec_gt_0 p := ⟨lt_trans Int.zero_lt_one hprec⟩
   have hbeta_gt1 : beta > 1 := ValidRadix.valid
   -- Extract the bounds from PFbounded
@@ -401,8 +408,8 @@ theorem pff_format_is_format (beta : Int) [ValidRadix beta]
   -- For FLT_exp emin p, cexp x = max(mag x - p, emin)
   -- So we need: max(mag(F2R{m,e}) - p, emin) ≤ e
   --
-  -- First, unfold pff_to_R_aux to get F2R form
-  unfold pff_to_R_aux
+  -- First, unfold FtoRradix to get F2R form
+  unfold FtoRradix
   -- The float is pff_to_flocq beta f = FlocqFloat.mk (effective_mantissa) f.Fexp
   -- where effective_mantissa = f.Fnum
   --
@@ -445,7 +452,7 @@ theorem pff_format_is_format (beta : Int) [ValidRadix beta]
   -- This follows from (a) mag - p ≤ f.Fexp, and (b) -b.dExp ≤ f.Fexp (hexp_bound)
   --
   -- Unfold cexp and FLT_exp
-  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
   -- Goal is now: max (mag ... - p) (-b.dExp) ≤ f.Fexp
   -- Use max_le_iff
   apply max_le
@@ -559,9 +566,9 @@ theorem pff_format_is_format (beta : Int) [ValidRadix beta]
 
 /-- Converting a core `FlocqFloat` to the auxiliary `PffFloat beta` preserves its
 real value. -/
-theorem flocq_to_pff_to_R_aux (beta : Int) [ValidRadix beta]
+theorem FtoRradix_flocq_to_pff (beta : Int) [ValidRadix beta]
     (f : FloatSpec.Core.Defs.FlocqFloat beta) :
-    pff_to_R_aux beta (flocq_to_pff f) = _root_.F2R (beta:=beta) f := by
+    FtoRradix beta (flocq_to_pff f) = _root_.F2R (beta:=beta) f := by
   rfl
 
 /-- Boundedness bridge from Pff core `FlocqFloat`s to the auxiliary
@@ -580,7 +587,7 @@ theorem flocq_bounded_is_format (beta : Int) [ValidRadix beta] (b : Fbound) (p :
     generic_format beta (FLT_exp (-b.dExp) p) (_root_.F2R (beta:=beta) f) := by
   have hpf : PFbounded b (flocq_to_pff f) :=
     Fbounded_to_PFbounded beta b f hfbounded
-  simpa [flocq_to_pff_to_R_aux] using
+  simpa [FtoRradix_flocq_to_pff] using
     pff_format_is_format beta b p hbound hprec (flocq_to_pff f) hpf
 
 /-- Upper-exponent half of Coq `pff_canonic_is_canonic`.
@@ -597,7 +604,7 @@ private theorem flocq_bounded_FLT_cexp_le (beta : Int) [ValidRadix beta] (b : Fb
     FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp (-b.dExp) p)
         (_root_.F2R (beta:=beta) f) ≤ f.Fexp := by
   rcases hfbounded with ⟨hmant_bound, hexp_bound⟩
-  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+  simp only [FloatSpec.Core.Generic_fmt.cexp, FLT_exp]
   apply max_le
   ·
     have hp_pos : 0 < p := Prec_gt_0.pos
@@ -702,7 +709,7 @@ private theorem Fsubnormal_to_core_canonical (beta : Int) [ValidRadix beta] (b :
       f.Fexp ≤
         FLT_exp (-b.dExp) p (FloatSpec.Core.Raux.mag beta (_root_.F2R f)) := by
     rw [hexp]
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold FLT_exp
     exact le_max_right _ _
   exact le_antisymm hmin_le hle
 
@@ -726,7 +733,7 @@ private theorem Fnormal_to_core_canonical (beta : Int) [ValidRadix beta] (b : Fb
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp p (-b.dExp)))
+          (FloatSpec.Core.FLT.FLT_exp (-b.dExp) p))
   have hp_pos : 0 < p := Prec_gt_0.pos
   have hp_nonneg : 0 ≤ p := le_of_lt hp_pos
   have hβposReal : (0 : ℝ) < (beta : ℝ) := by
@@ -806,7 +813,7 @@ private theorem Fnormal_to_core_canonical (beta : Int) [ValidRadix beta] (b : Fb
       (x := _root_.F2R (beta:=beta) f) (e := f.Fexp + p)
       hbeta hlow
   have hflt_eval : FLT_exp (-b.dExp) p (f.Fexp + p) = f.Fexp := by
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold FLT_exp
     have hlin : f.Fexp + p - p = f.Fexp := by ring
     simpa [hlin, toFboundSkel] using (max_eq_left hexp_bound)
   have hcexp_ge :
@@ -1018,11 +1025,11 @@ private theorem FLT_exp_exists_NE (beta : Int) [ValidRadix beta] (b : Fbound) (p
   intro e
   constructor
   · intro hlarge
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hlarge ⊢
+    unfold FLT_exp at hlarge ⊢
     rcases max_lt_iff.mp hlarge with ⟨_, hemin_lt⟩
     exact max_lt (by omega) hemin_lt
   · intro hsmall
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hsmall ⊢
+    unfold FLT_exp at hsmall ⊢
     have hemin_ge : e ≤ -b.dExp := by
       by_contra hnot
       have hemin_lt : -b.dExp < e := lt_of_not_ge hnot
@@ -1613,9 +1620,8 @@ theorem pff_round_NE_is_round (beta : Int) [ValidRadix beta] (b : Fbound) (p : I
   classical
   have hp_pos : 0 < p := lt_trans Int.zero_lt_one hprec
   haveI : Prec_gt_0 p := ⟨hp_pos⟩
-  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) := by
-    simp only [FLT_exp]
-    exact FloatSpec.Core.FLT.FLT_exp_mono (prec := p) (emin := -b.dExp)
+  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) :=
+    FloatSpec.Core.FLT.FLT_exp_monotone (-b.dExp) p
   haveI : FloatSpec.Core.RoundNE.Exists_NE beta (FLT_exp (-b.dExp) p) :=
     FLT_exp_exists_NE beta b p hprec
   have hp_nonneg : 0 ≤ p := le_of_lt hp_pos
@@ -1692,9 +1698,8 @@ theorem evenClosest_value_eq_round_NE (beta : Int) [ValidRadix beta] (b : Fbound
   classical
   have hp_pos : 0 < p := lt_trans Int.zero_lt_one hprec
   haveI : Prec_gt_0 p := ⟨hp_pos⟩
-  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) := by
-    simp only [FLT_exp]
-    exact FloatSpec.Core.FLT.FLT_exp_mono (prec := p) (emin := -b.dExp)
+  haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp (-b.dExp) p) :=
+    FloatSpec.Core.FLT.FLT_exp_monotone (-b.dExp) p
   haveI : FloatSpec.Core.RoundNE.Exists_NE beta (FLT_exp (-b.dExp) p) :=
     FLT_exp_exists_NE beta b p hprec
   let y := _root_.F2R (beta:=beta) f
@@ -1796,7 +1801,7 @@ theorem equiv_RNDs_aux (z : Int) (hz : Int.emod z 2 = 0) :
 theorem pff_canonic_is_canonic (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hbound : pGivesBound beta b p) (hprec : precisionNotZero p)
     (f : PffFloat beta) (hcan : PFcanonic beta b p f)
-    (hval_ne : pff_to_R_aux beta f ≠ 0) :
+    (hval_ne : FtoRradix beta f ≠ 0) :
     FloatSpec.Core.Generic_fmt.canonical beta (FLT_exp (-b.dExp) p) (pff_to_flocq beta f) := by
   have hβ : 1 < beta := ValidRadix.valid
   have hp : 0 < p := by unfold precisionNotZero at hprec; omega
@@ -1804,7 +1809,7 @@ theorem pff_canonic_is_canonic (beta : Int) [ValidRadix beta] (b : Fbound) (p : 
   have hm_ne : f.Fnum ≠ 0 := by
     intro hm
     apply hval_ne
-    simp [pff_to_R_aux, _root_.F2R, FloatSpec.Core.Defs.F2R, hm]
+    simp [FtoRradix, _root_.F2R, FloatSpec.Core.Defs.F2R, hm]
   exact Fcanonic_to_core_canonical (beta := beta) (b := b) (p := p)
     (f := f) hbound hcan hβ hm_ne
 
@@ -1813,16 +1818,16 @@ theorem pff_canonic_is_canonic (beta : Int) [ValidRadix beta] (b : Fbound) (p : 
 theorem format_is_pff_format_can (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hbound : pGivesBound beta b p) (hprec : precisionNotZero p) (r : ℝ)
     (hfmt : generic_format beta (FLT_exp (-b.dExp) p) r) :
-    ∃ f : PffFloat beta, pff_to_R_aux beta f = r ∧ PFcanonic beta b p f := by
+    ∃ f : PffFloat beta, FtoRradix beta f = r ∧ PFcanonic beta b p f := by
   have hβ : 1 < beta := ValidRadix.valid
   have hw := format_is_pff_format beta b p hbound hprec r hfmt
   rcases hw with ⟨f, hval, hfbounded⟩
   let nf : PffFloat beta := Fnormalize (beta := beta) beta b p.natAbs f
   refine ⟨nf, ?_, ?_⟩
   · have hnorm := FnormalizeCorrect (beta := beta) beta
-    have hnorm' : pff_to_R_aux beta nf = pff_to_R_aux beta f := by
+    have hnorm' : FtoRradix beta nf = FtoRradix beta f := by
       simpa only [pure,
-        Id.run, ULift.up_down, nf, pff_to_R_aux, Int.cast_ofNat] using hnorm rfl
+        Id.run, ULift.up_down, nf, FtoRradix, Int.cast_ofNat] using hnorm rfl
             hβ b p.natAbs f
     exact hnorm'.trans hval
   · have hp : 0 < p := by unfold precisionNotZero at hprec; omega
@@ -1883,18 +1888,18 @@ theorem pff_normalize_idempotent (f : PffFloat beta) :
   rfl
 
 theorem pff_abs_correct (f : PffFloat beta) (hbeta : beta > 0) (hmant : f.mantissa ≥ 0) :
-  pff_to_R_aux beta (pff_abs beta f) = |pff_to_R_aux beta f| := by
+  FtoRradix beta (pff_abs beta f) = |FtoRradix beta f| := by
   cases f with
   | mk m e =>
       have hpow : (0 : ℝ) < (beta : ℝ) ^ e :=
         zpow_pos (Int.cast_pos.mpr hbeta) _
-      unfold pff_to_R_aux pff_abs _root_.F2R FloatSpec.Core.Defs.F2R
+      unfold FtoRradix pff_abs _root_.F2R FloatSpec.Core.Defs.F2R
       simp only [Int.cast_abs]
       rw [abs_mul, abs_of_pos hpow]
 
 theorem pff_opp_correct (f : PffFloat beta) :
-  pff_to_R_aux beta (pff_opp beta f) = -(pff_to_R_aux beta f) := by
-  simp [pff_to_R_aux, pff_opp, _root_.F2R, FloatSpec.Core.Defs.F2R]
+  FtoRradix beta (pff_opp beta f) = -(FtoRradix beta f) := by
+  simp [FtoRradix, pff_opp, _root_.F2R, FloatSpec.Core.Defs.F2R]
 
 -- Compatibility with Flocq operations
 theorem pff_abs_flocq_equiv (f : PffFloat beta) :
@@ -1914,7 +1919,7 @@ theorem pff_opp_flocq_equiv (f : PffFloat beta) :
 /-- The sign of a PffFloat beta determines the sign of its real value,
     provided the mantissa is positive and beta is positive. -/
 lemma pff_sign_correct (f : PffFloat beta) (hbeta : beta > 0) (hmant : f.mantissa > 0) :
-  (pff_to_R_aux beta f < 0) ↔ f.sign := by
+  (FtoRradix beta f < 0) ↔ f.sign := by
   have hpow : (0 : ℝ) < (beta : ℝ) ^ f.Fexp :=
     zpow_pos (Int.cast_pos.mpr hbeta) _
   change ((f.Fnum : ℝ) * (beta : ℝ) ^ f.Fexp < 0) ↔
@@ -1944,17 +1949,17 @@ def pff_shift_mant (f : PffFloat beta) (n : Int) : PffFloat beta :=
 
 -- Shifting properties
 theorem pff_shift_exp_correct (f : PffFloat beta) (n : Int) (hbeta : beta ≠ 0) :
-  pff_to_R_aux beta (pff_shift_exp beta f n) =
-  pff_to_R_aux beta f * (beta : ℝ)^n := by
-  simp only [pff_to_R_aux, pff_shift_exp, _root_.F2R, FloatSpec.Core.Defs.F2R]
+  FtoRradix beta (pff_shift_exp beta f n) =
+  FtoRradix beta f * (beta : ℝ)^n := by
+  simp only [FtoRradix, pff_shift_exp, _root_.F2R, FloatSpec.Core.Defs.F2R]
   -- Goal: m * beta^(e+n) = m * beta^e * beta^n
   have hbeta_ne : (beta : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hbeta
   rw [zpow_add₀ hbeta_ne, mul_assoc]
 
 theorem pff_shift_mant_correct (f : PffFloat beta) (n : Int) (hn : n ≥ 0) :
-  pff_to_R_aux beta (pff_shift_mant beta f n) =
-  pff_to_R_aux beta f * (2 : ℝ) ^ n := by
-  simp only [pff_to_R_aux, pff_shift_mant, _root_.F2R, FloatSpec.Core.Defs.F2R]
+  FtoRradix beta (pff_shift_mant beta f n) =
+  FtoRradix beta f * (2 : ℝ) ^ n := by
+  simp only [FtoRradix, pff_shift_mant, _root_.F2R, FloatSpec.Core.Defs.F2R]
   -- Goal: (signed_m * 2^(toNat n)) * beta^e = signed_m * beta^e * 2^n
   -- Use n ≥ 0 to relate zpow and pow
   have h_n_eq : n = n.toNat := (Int.toNat_of_nonneg hn).symm
@@ -1968,24 +1973,24 @@ the Coq `Equiv` section hypotheses as explicit arguments.
 -/
 
 /-- Coq: `FloatFexp_gt` — if `f` is bounded and `(beta : ℝ)^(e+p) ≤ |FtoR f|`,
-    then `e < Fexp f`. Here we use `pff_to_R_aux` for `FtoR` and the `exponent`
+    then `e < Fexp f`. Here we use `FtoRradix` for `FtoR` and the `exponent`
     field of `PffFloat beta` for `Fexp`. Only positivity of `p` is needed, so
     the hypothesis is `0 < p` rather than Coq's section hypothesis `1 < p`. -/
 theorem FloatFexp_gt (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hpGives : pGivesBound beta b p) (hp_pos : 0 < p) (e : Int) (f : PffFloat beta)
     (hbounded : PFbounded b f)
-    (hmag_le : (beta : ℝ) ^ (e + p) ≤ |pff_to_R_aux beta f|) :
+    (hmag_le : (beta : ℝ) ^ (e + p) ≤ |FtoRradix beta f|) :
     e < f.Fexp := by
   have hbeta_gt_1 : (1 : Int) < beta := ValidRadix.valid
-  -- Key insight: |pff_to_R_aux beta f| = |signed_mantissa| * beta^f.Fexp
+  -- Key insight: |FtoRradix beta f| = |signed_mantissa| * beta^f.Fexp
   -- From PFbounded: |signed_mantissa| < b.vNum = beta^p (by pGivesBound)
-  -- So |pff_to_R_aux beta f| < beta^p * beta^f.Fexp = beta^(p + f.Fexp)
-  -- From hypothesis: beta^(e + p) ≤ |pff_to_R_aux beta f| < beta^(p + f.Fexp)
+  -- So |FtoRradix beta f| < beta^p * beta^f.Fexp = beta^(p + f.Fexp)
+  -- From hypothesis: beta^(e + p) ≤ |FtoRradix beta f| < beta^(p + f.Fexp)
   -- Therefore: beta^(e + p) < beta^(p + f.Fexp)
   -- Since beta > 1: e + p < p + f.Fexp, hence e < f.Fexp
 
-  -- First, get the structure of pff_to_R_aux
-  unfold pff_to_R_aux _root_.F2R FloatSpec.Core.Defs.F2R at hmag_le
+  -- First, get the structure of FtoRradix
+  unfold FtoRradix _root_.F2R FloatSpec.Core.Defs.F2R at hmag_le
 
   -- Get beta > 1 as a real number fact
   have hbeta_pos : (0 : ℝ) < (beta : ℝ) := by
@@ -2007,7 +2012,7 @@ theorem FloatFexp_gt (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
   let signed_m := f.Fnum
   have h_signed_abs : |signed_m| < b.vNum := hmant_bound
 
-  -- |pff_to_R_aux beta f| = |signed_m| * beta^f.Fexp
+  -- |FtoRradix beta f| = |signed_m| * beta^f.Fexp
   have h_pff_to_R : |(signed_m : ℝ) * (beta : ℝ) ^ f.Fexp| = |(signed_m : ℝ)| * (beta : ℝ) ^ f.Fexp := by
     rw [abs_mul, abs_zpow, abs_of_pos hbeta_pos]
 
@@ -2029,7 +2034,7 @@ theorem FloatFexp_gt (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     have h1 := Int.cast_lt (R := ℝ) |>.mpr h_signed_abs  -- ↑|signed_m| < ↑b.vNum
     linarith [hvNum_eq]
 
-  -- |pff_to_R_aux beta f| < beta^p * beta^f.Fexp = beta^(p + f.Fexp)
+  -- |FtoRradix beta f| < beta^p * beta^f.Fexp = beta^(p + f.Fexp)
   have h_upper : |(signed_m : ℝ) * (beta : ℝ) ^ f.Fexp| < (beta : ℝ) ^ (p + f.Fexp) := by
     rw [h_pff_to_R]
     have hexp_pos : (0 : ℝ) < (beta : ℝ) ^ f.Fexp := zpow_pos hbeta_pos f.Fexp
@@ -2037,7 +2042,7 @@ theorem FloatFexp_gt (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
         < (beta : ℝ) ^ p * (beta : ℝ) ^ f.Fexp := mul_lt_mul_of_pos_right h_signed_lt_betap hexp_pos
       _ = (beta : ℝ) ^ (p + f.Fexp) := by rw [← zpow_add₀ (ne_of_gt hbeta_pos)]
 
-  -- The hypothesis gives beta^(e + p) ≤ |pff_to_R_aux beta f|
+  -- The hypothesis gives beta^(e + p) ≤ |FtoRradix beta f|
   have hmag_le' : (beta : ℝ) ^ (e + p) ≤ |(signed_m : ℝ) * (beta : ℝ) ^ f.Fexp| := by
     simpa only [signed_m, Int.cast_ofNat] using hmag_le
 
@@ -2058,7 +2063,7 @@ theorem FloatFexp_gt (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
 theorem CanonicGeNormal (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hpGives : pGivesBound beta b p) (hprec : precisionNotZero p)
     (f : PffFloat beta) (hcan : PFcanonic beta b p f)
-    (hmag : (beta : ℝ) ^ (-b.dExp + p - 1) ≤ |pff_to_R_aux beta f|) :
+    (hmag : (beta : ℝ) ^ (-b.dExp + p - 1) ≤ |FtoRradix beta f|) :
     PFnormal b f := by
   have hbeta : (1 : Int) < beta := ValidRadix.valid
   rcases hcan with hnormal | hsubnormal
@@ -2086,12 +2091,12 @@ theorem CanonicGeNormal (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     have hbetaR : (0 : ℝ) < (beta : ℝ) := by
       exact_mod_cast (by omega : (0 : Int) < beta)
     have hpow : (0 : ℝ) < (beta : ℝ) ^ (-b.dExp) := zpow_pos hbetaR _
-    have habsF : |pff_to_R_aux beta f| =
+    have habsF : |FtoRradix beta f| =
         |(f.Fnum : ℝ)| * (beta : ℝ) ^ (-b.dExp) := by
-      unfold pff_to_R_aux _root_.F2R FloatSpec.Core.Defs.F2R
+      unfold FtoRradix _root_.F2R FloatSpec.Core.Defs.F2R
       rw [show f.Fexp = -b.dExp from hsubnormal.2.1]
       rw [abs_mul, abs_of_pos hpow]
-    have hbelow : |pff_to_R_aux beta f| <
+    have hbelow : |FtoRradix beta f| <
         (beta : ℝ) ^ (-b.dExp + p - 1) := by
       rw [habsF]
       calc
@@ -2108,14 +2113,14 @@ at `(FLT_exp (-dExp b) p)`. -/
 theorem Fulp_ulp_aux (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hpBound : pGivesBound beta b p) (hprec : precisionNotZero p)
     (f : PffFloat beta) (hcan : PFcanonic beta b p f) :
-    PFulp beta b p f = ulp beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) := by
+    PFulp beta b p f = ulp beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) := by
   have hbeta : (1 : Int) < beta := ValidRadix.valid
   have hp_pos : 0 < p := by unfold precisionNotZero at hprec; omega
   letI : Prec_gt_0 p := ⟨hp_pos⟩
   have hprecision : p.natAbs ≠ 0 :=
     Int.natAbs_ne_zero.mpr (ne_of_gt hp_pos)
   have hvnum : b.vNum = Zpower_nat beta p.natAbs := hpBound
-  by_cases hx : pff_to_R_aux beta f = 0
+  by_cases hx : FtoRradix beta f = 0
   · have hmzero : f.Fnum = 0 :=
       FloatSpec.Core.Float_prop.eq_0_F2R (beta := beta) f.Fnum f.Fexp hx
     have hzero := Fulp_zero (beta := beta) b beta p.natAbs f
@@ -2129,7 +2134,7 @@ theorem Fulp_ulp_aux (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     have hpow_pos : (0 : ℝ) < (beta : ℝ) ^ (-b.dExp + p) :=
       zpow_pos hbeta_real_pos _
     have hres :
-        FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp p (-b.dExp)) 0 =
+        FloatSpec.Core.Ulp.ulp beta (FloatSpec.Core.FLT.FLT_exp (-b.dExp) p) 0 =
           (beta : ℝ) ^ (-b.dExp) := by
       simpa [pure] using
         hsmall (by simpa using hpow_pos)
@@ -2138,14 +2143,14 @@ theorem Fulp_ulp_aux (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
   · have hm_ne : f.Fnum ≠ 0 := by
       intro hm
       apply hx
-      simp [pff_to_R_aux, _root_.F2R, FloatSpec.Core.Defs.F2R, hm]
+      simp [FtoRradix, _root_.F2R, FloatSpec.Core.Defs.F2R, hm]
     have hcore := Fcanonic_to_core_canonical (beta := beta) (b := b) (p := p)
       (f := f) hpBound hcan hbeta hm_ne
     have hcexp : f.Fexp =
         FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp (-b.dExp) p)
-          (pff_to_R_aux beta f) := by
+          (FtoRradix beta f) := by
       simpa [FloatSpec.Core.Generic_fmt.canonical,
-        FloatSpec.Core.Generic_fmt.cexp, pff_to_R_aux,
+        FloatSpec.Core.Generic_fmt.cexp, FtoRradix,
         pff_to_flocq] using hcore
     have hcanUlp := CanonicFulp (beta := beta) b beta p.natAbs
     have hcanUlp' : PFulp beta b p f = (beta : ℝ) ^ f.Fexp := by
@@ -2154,25 +2159,25 @@ theorem Fulp_ulp_aux (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
           hcanUlp rfl hbeta hprecision hvnum f hcan
     have hspec := FloatSpec.Core.Ulp.ulp_neq_0
       (beta := beta) (fexp := FLT_exp (-b.dExp) p)
-      (x := pff_to_R_aux beta f) hx
+      (x := FtoRradix beta f) hx
     have hulp :
-        ulp beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) =
+        ulp beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) =
           (beta : ℝ) ^
             (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp (-b.dExp) p)
-              (pff_to_R_aux beta f)) := by
+              (FtoRradix beta f)) := by
       simpa [ulp, pure] using hspec
     calc
       PFulp beta b p f = (beta : ℝ) ^ f.Fexp := hcanUlp'
       _ = (beta : ℝ) ^
           (FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp (-b.dExp) p)
-            (pff_to_R_aux beta f)) := by rw [hcexp]
-      _ = ulp beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) := hulp.symm
+            (FtoRradix beta f)) := by rw [hcexp]
+      _ = ulp beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) := hulp.symm
 
 /-- Coq: `Fulp_ulp` — same as `Fulp_ulp_aux` but from `Fbounded` via normalization. -/
 theorem Fulp_ulp (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     (hpBound : pGivesBound beta b p) (hprec : precisionNotZero p)
     (f : PffFloat beta) (hfbounded : PFbounded b f) :
-    PFulp beta b p f = ulp beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) := by
+    PFulp beta b p f = ulp beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) := by
   have hbeta : (1 : Int) < beta := ValidRadix.valid
   have hp_pos : 0 < p := by unfold precisionNotZero at hprec; omega
   have hprecision : p.natAbs ≠ 0 :=
@@ -2188,21 +2193,21 @@ theorem Fulp_ulp (beta : Int) [ValidRadix beta] (b : Fbound) (p : Int)
     simpa only [pure,
       Id.run, ULift.up_down, nf, PFcanonic, Int.cast_ofNat] using
         h hbeta b p.natAbs hprecision hpBound f hfbounded
-  have hnfVal : pff_to_R_aux beta nf = pff_to_R_aux beta f := by
+  have hnfVal : FtoRradix beta nf = FtoRradix beta f := by
     have h := FnormalizeCorrect (beta := beta) beta
     simpa only [pure,
-      Id.run, ULift.up_down, nf, pff_to_R_aux, Int.cast_ofNat] using h rfl
+      Id.run, ULift.up_down, nf, FtoRradix, Int.cast_ofNat] using h rfl
           hbeta b p.natAbs f
   have hcomp : PFulp beta b p f = PFulp beta b p nf := by
     have h := FulpComp (beta := beta) b beta p.natAbs
     simpa only [pure,
-      Id.run, ULift.up_down, PFulp, pff_to_R_aux, Int.cast_ofNat] using
+      Id.run, ULift.up_down, PFulp, FtoRradix, Int.cast_ofNat] using
         h rfl hbeta hprecision hpBound f nf hfbounded hnfBounded hnfVal.symm
   have haux := Fulp_ulp_aux beta b p hpBound hprec nf hnfCanonic
   calc
     PFulp beta b p f = PFulp beta b p nf := hcomp
-    _ = ulp beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta nf) := haux
-    _ = ulp beta (FLT_exp (-b.dExp) p) (pff_to_R_aux beta f) := by rw [hnfVal]
+    _ = ulp beta (FLT_exp (-b.dExp) p) (FtoRradix beta nf) := haux
+    _ = ulp beta (FLT_exp (-b.dExp) p) (FtoRradix beta f) := by rw [hnfVal]
 
 /-- Nearest-even witness bridge for `Calc.Round.round`: a bounded, canonical
 Pff witness whose value is the `nearestEvenMode` rounding of `r`. The
@@ -2214,7 +2219,7 @@ theorem round_NE_is_pff_round_generic
     (hpBound : pGivesBound beta b p) (hprec : precisionNotZero p) :
     ∃ f : PffFloat beta,
       PFbounded b f ∧ PFcanonic beta b p f ∧
-      pff_to_R_aux beta f =
+      FtoRradix beta f =
         FloatSpec.Calc.Round.round beta (FLT_exp (-b.dExp) p)
           FloatSpec.Calc.Round.nearestEvenMode r := by
   have hβ : (1 : Int) < beta := ValidRadix.valid

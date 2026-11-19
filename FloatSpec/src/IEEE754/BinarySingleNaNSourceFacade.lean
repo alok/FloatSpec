@@ -9,6 +9,8 @@ idiomatic `RoundingMode` names instead.  This facade preserves the exact Coq
 surface and proves that it is only a renaming, not a second rounding model.
 -/
 
+open FloatSpec.Core.FLT (FLT_exp)
+
 namespace FloatSpec.IEEE754.BinarySingleNaN.Source
 
 /-- Coq `BinarySingleNaN.mode`, with the source constructor names and order. -/
@@ -1241,7 +1243,7 @@ theorem Bulp'_correct {prec emax : Int}
   | B754_zero s =>
       have hsentinel : FLT_exp (3 - emax - prec) prec (-2 * emax - prec) =
           3 - emax - prec := by
-        unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+        unfold FLT_exp
         apply max_eq_right
         have hp := (inferInstance : Prec_gt_0 prec).pos
         omega
@@ -1288,9 +1290,9 @@ theorem Bulp'_correct {prec emax : Int}
         simpa using hmagTrip
       let k := FLT_exp (3 - emax - prec) prec (Bfrexp xf).2
       have hkmin : 3 - emax - prec ≤ k := by
-        simp [k, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+        simp [k, FLT_exp]
       have hkmax : k < emax := by
-        unfold k FLT_exp FloatSpec.Core.FLT.FLT_exp
+        unfold k FLT_exp
         apply max_lt
         · rw [hexp]
           have hp := (inferInstance : Prec_gt_0 prec).pos
@@ -1506,9 +1508,9 @@ private theorem BpredPosPrime_toB754 {prec emax : Int}
         simpa using hmagTrip
       let k := FLT_exp (3 - emax - prec) prec ((Bfrexp xf).2 - 1)
       have hkmin : 3 - emax - prec ≤ k := by
-        simp [k, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+        simp [k, FLT_exp]
       have hkmax : k < emax := by
-        unfold k FLT_exp FloatSpec.Core.FLT.FLT_exp
+        unfold k FLT_exp
         apply max_lt
         · rw [hexp]
           have hp := (inferInstance : Prec_gt_0 prec).pos

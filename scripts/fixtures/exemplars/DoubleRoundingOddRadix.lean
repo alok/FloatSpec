@@ -29,12 +29,12 @@ instance : Prec_gt_0 3 := ⟨by decide⟩
 instance : Fact ((0 : Int) < 2) := ⟨by decide⟩
 instance : Fact ((0 : Int) < 3) := ⟨by decide⟩
 
-/-- `(outer fexp1, inner fexp2)`. Flocq's `FLT_exp`/`FTZ_exp` take `emin`
-first; the FloatSpec ports take `prec` first. -/
+/-- `(outer fexp1, inner fexp2)`. `FLT_exp`/`FTZ_exp` take `emin` first, as
+in Flocq. -/
 def formats : Int → (Int → Int) × (Int → Int)
   | 0 => (FLX.FLX_exp 2, FLX.FLX_exp 3)
-  | 1 => (FLT.FLT_exp 2 (-4), FLT.FLT_exp 3 (-6))
-  | _ => (FTZ.FTZ_exp 2 (-4), FTZ.FTZ_exp 3 (-5))
+  | 1 => (FLT.FLT_exp (-4) 2, FLT.FLT_exp (-6) 3)
+  | _ => (FTZ.FTZ_exp (-4) 2, FTZ.FTZ_exp (-5) 3)
 
 def tie : Int → Int → Bool
   | 0 => fun m => !(RoundNE.Zeven m)

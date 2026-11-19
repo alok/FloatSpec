@@ -11,6 +11,7 @@ import Mathlib.Basic.Real.Basic
 import Batteries.Data.Float.Lemmas
 
 open Real
+open FloatSpec.Core.FLT (FLT_exp)
 
 variable (prec emax : Int)
 variable [Prec_gt_0 prec]
@@ -423,7 +424,7 @@ theorem Bnormfr_mantissa_correct {prec emax : Int}
         exact eq_of_beq hcanon
       have he_max : e = max (-prec) (3 - emax - prec) := by
         rw [he_canon, hsum]
-        unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+        unfold FLT_exp
         ring_nf
       have hzdigits_pos :
           0 < FloatSpec.Core.Digits.Zdigits 2 (m : Int) := by
@@ -1546,7 +1547,7 @@ private theorem Zdigits_le_prec_of_specFloat_bounded
       e = FLT_exp (3 - emax - prec) prec
         (FloatSpec.Core.Digits.Zdigits 2 (m : Int) + e) :=
     eq_of_beq hcanon
-  unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at heq
+  unfold FLT_exp at heq
   have hleft :
       FloatSpec.Core.Digits.Zdigits 2 (m : Int) + e - prec ≤ e := by
     calc
@@ -1626,7 +1627,7 @@ private theorem validBinarySingleNaNStandardFloat_shl_align_fexp_zero
     have hprec_lt := (inferInstance : Prec_lt_emax prec emax).prec_lt_emax
     omega
   have htarget_nonpos : target ≤ 0 := by
-    simp only [target, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp only [target, FLT_exp]
     apply max_le
     · omega
     · exact hemin_nonpos
@@ -2031,7 +2032,7 @@ private theorem binary_fit_aux_bounded_of_canonical_le
   have heq_max :
       ex = max (FloatSpec.Core.Digits.Zdigits 2 (mx : Int) + ex - prec)
         (3 - emax - prec) := by
-    simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp] using heq
+    simpa [FLT_exp] using heq
   have hmax_le_ex :
       max (FloatSpec.Core.Digits.Zdigits 2 (mx : Int) + ex - prec)
         (3 - emax - prec) ≤ ex := by
@@ -2828,7 +2829,7 @@ theorem Bmax_float_proof :
           (FloatSpec.Core.Digits.Zdigits 2 (((2 : Nat) ^ prec.toNat - 1 : Nat) : Int)
             + (emax - prec)) = emax - prec := by
       rw [hdigits_eq]
-      unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+      unfold FLT_exp
       have hmax_eq :
           max (prec + (emax - prec) - prec) (3 - emax - prec) = emax - prec := by
         have hleft : prec + (emax - prec) - prec = emax - prec := by omega
@@ -4056,7 +4057,7 @@ theorem Bmult_correct_aux {prec emax : Int}
           FloatSpec.Core.Digits.Zdigits 2 ((mx : Int) * (my : Int)) := by
       norm_num
     rw [hcast_digits]
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hx_exp hy_exp ⊢
+    unfold FLT_exp at hx_exp hy_exp ⊢
     have hprec_lt := (inferInstance : Prec_lt_emax prec emax).prec_lt_emax
     omega
   have haux := binary_round_aux_correct (prec:=prec) (emax:=emax)
@@ -4197,7 +4198,7 @@ theorem Bulp_correct
         eq_of_beq hcanon_bool
       have hemin_le_ex : 3 - emax - prec ≤ ex := by
         rw [heq]
-        simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+        simp [FLT_exp]
       have hfmt_bpow :
           FloatSpec.Core.Generic_fmt.generic_format 2 (FLT_exp (3 - emax - prec) prec)
             ((2 : ℝ) ^ ex) := by
@@ -4534,14 +4535,14 @@ private theorem Bfrexp_fexp_eq_of_finite
         (FloatSpec.Core.Digits.Zdigits 2 (mx : Int) + ex) :=
     eq_of_beq hcanon
   have hemin : 3 - emax - prec ≤ ex := by
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hcanonEq
+    unfold FLT_exp at hcanonEq
     have hle := le_max_right
       (FloatSpec.Core.Digits.Zdigits 2 (mx : Int) + ex - prec)
       (3 - emax - prec)
     omega
   by_cases hprecDigits : prec ≤ FloatSpec.Core.Digits.digits2_pos mx
   · simp [Bfrexp_bsn, Ffrexp_core_binary, hfirst, hprecDigits,
-      FLT_exp, FloatSpec.Core.FLT.FLT_exp, hemin]
+      FLT_exp, hemin]
   · simp only [Bfrexp_bsn, Ffrexp_core_binary, hfirst, Bool.false_eq_true,
       ↓reduceIte, hprecDigits, Prod.snd]
     have harg :
@@ -4649,7 +4650,7 @@ theorem Bfrexp_correct_aux
           unfold canonical_mantissa
           apply beq_iff_eq.mpr
           rw [hdigit, hdigitEq]
-          unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+          unfold FLT_exp
           rw [max_eq_left]
           · ring
           · simpa using hemin
@@ -4707,7 +4708,7 @@ theorem Bfrexp_correct_aux
           unfold canonical_mantissa
           apply beq_iff_eq.mpr
           rw [hdigitShift]
-          unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+          unfold FLT_exp
           rw [max_eq_left]
           · ring
           · simpa using hemin
@@ -4792,7 +4793,7 @@ theorem Bulp'_correct
       have hsentinel :
           FLT_exp (3 - emax - prec) prec (-2 * emax - prec) =
             3 - emax - prec := by
-        unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+        unfold FLT_exp
         apply max_eq_right
         have hprec := (inferInstance : Prec_gt_0 prec).pos
         omega
@@ -4819,7 +4820,7 @@ theorem Bulp'_correct
             FLT_exp (3 - emax - prec) prec
               (FloatSpec.Core.Digits.Zdigits 2 (1 : Int) + (3 - emax - prec))
           rw [hdigitOne]
-          unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+          unfold FLT_exp
           have hprec := (inferInstance : Prec_gt_0 prec).pos
           symm
           apply max_eq_right
@@ -4858,7 +4859,7 @@ theorem Bulp'_correct
         have heq : ex = FLT_exp (3 - emax - prec) prec
             (FloatSpec.Core.Digits.Zdigits 2 (mx : Int) + ex) :=
           eq_of_beq hcanon
-        unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at heq
+        unfold FLT_exp at heq
         have hle := le_max_right
           (FloatSpec.Core.Digits.Zdigits 2 (mx : Int) + ex - prec)
           (3 - emax - prec)
@@ -5717,7 +5718,7 @@ theorem specFloat_bounded_one_emin {prec emax : Int}
   constructor
   · apply beq_iff_eq.mpr
     rw [hzd]
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold FLT_exp
     apply Eq.symm
     apply max_eq_right
     omega
@@ -6307,7 +6308,7 @@ private theorem roundR_FLT_one {prec emax : Int}
     FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp (3 - emax - prec) prec)
       (rnd_of_mode RoundingMode.RNE) 1 = 1 := by
   have hfmtTrip := FloatSpec.Core.FLT.generic_format_FLT_1
-    prec (3 - emax - prec) 2
+    (3 - emax - prec) prec 2
   have hfmt : FloatSpec.Core.Generic_fmt.generic_format 2
       (FLT_exp (3 - emax - prec) prec) 1 := by
     simpa using hfmtTrip
@@ -8031,7 +8032,7 @@ private theorem binary64_targetExponent_eq_fexp
         (FloatSpec.Core.Digits.Zdigits 2 m + e) := by
   rw [← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m hm]
   simp [Format.targetExponent, Format.minExponent, Format.mantissaBits,
-    Float.Model.totalExponent, FloatSpec.Core.FLT.FLT_exp, FLT_exp,
+    Float.Model.totalExponent, FLT_exp,
     digits2_Pnat_eq_log2 m hm]
 
 private theorem binary32_targetExponent_eq_fexp
@@ -8041,7 +8042,7 @@ private theorem binary32_targetExponent_eq_fexp
         (FloatSpec.Core.Digits.Zdigits 2 m + e) := by
   rw [← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m hm]
   simp [Format.targetExponent, Format.minExponent, Format.mantissaBits,
-    Float.Model.totalExponent, FloatSpec.Core.FLT.FLT_exp, FLT_exp,
+    Float.Model.totalExponent, FLT_exp,
     digits2_Pnat_eq_log2 m hm]
 
 private theorem binary64_sqrtExponent_eq_fexp
@@ -8055,7 +8056,7 @@ private theorem binary64_sqrtExponent_eq_fexp
         (e / 2) := by
   rw [← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m hm]
   simp [Format.targetExponent, Format.minExponent, Format.mantissaBits,
-    Float.Model.totalExponent, FloatSpec.Core.FLT.FLT_exp, FLT_exp,
+    Float.Model.totalExponent, FLT_exp,
     digits2_Pnat_eq_log2 m hm, min_comm, Int.div_def]
 
 private theorem binary32_sqrtExponent_eq_fexp
@@ -8069,7 +8070,7 @@ private theorem binary32_sqrtExponent_eq_fexp
         (e / 2) := by
   rw [← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m hm]
   simp [Format.targetExponent, Format.minExponent, Format.mantissaBits,
-    Float.Model.totalExponent, FloatSpec.Core.FLT.FLT_exp, FLT_exp,
+    Float.Model.totalExponent, FLT_exp,
     digits2_Pnat_eq_log2 m hm, min_comm, Int.div_def]
 
 private theorem sqrtScaled_eq_shift (m : Nat) (e target : Int)
@@ -8248,7 +8249,7 @@ private theorem binary64_divExponent_eq_fexp
   rw [← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m₁ hm₁,
     ← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m₂ hm₂]
   simp [Format.targetExponent, Format.minExponent, Format.mantissaBits,
-    Float.Model.totalExponent, FloatSpec.Core.FLT.FLT_exp, FLT_exp,
+    Float.Model.totalExponent, FLT_exp,
     digits2_Pnat_eq_log2 m₁ hm₁, digits2_Pnat_eq_log2 m₂ hm₂,
     min_comm]
   omega
@@ -8269,7 +8270,7 @@ private theorem binary32_divExponent_eq_fexp
   rw [← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m₁ hm₁,
     ← FloatSpec.Core.Digits.digits2_nat_succ_eq_Zdigits m₂ hm₂]
   simp [Format.targetExponent, Format.minExponent, Format.mantissaBits,
-    Float.Model.totalExponent, FloatSpec.Core.FLT.FLT_exp, FLT_exp,
+    Float.Model.totalExponent, FLT_exp,
     digits2_Pnat_eq_log2 m₁ hm₁, digits2_Pnat_eq_log2 m₂ hm₂,
     min_comm]
   omega
@@ -9410,7 +9411,7 @@ private theorem model64OfStandardFloat_binaryRoundAux_zero_belowMinExponent
   model64OfStandardFloat_binaryRoundAux_of_targetExponent s 0 e l (by
     simp [Format.targetExponent, Float.Model.totalExponent,
       Format.minExponent, Format.mantissaBits,
-      FloatSpec.Core.FLT.FLT_exp, FLT_exp, FloatSpec.Core.Digits.Zdigits_zero]
+      FLT_exp, FloatSpec.Core.Digits.Zdigits_zero]
     omega)
 
 private theorem model32OfStandardFloat_binaryRoundAux_zero_belowMinExponent
@@ -9424,7 +9425,7 @@ private theorem model32OfStandardFloat_binaryRoundAux_zero_belowMinExponent
   model32OfStandardFloat_binaryRoundAux_of_targetExponent s 0 e l (by
     simp [Format.targetExponent, Float.Model.totalExponent,
       Format.minExponent, Format.mantissaBits,
-      FloatSpec.Core.FLT.FLT_exp, FLT_exp, FloatSpec.Core.Digits.Zdigits_zero]
+      FLT_exp, FloatSpec.Core.Digits.Zdigits_zero]
     omega)
 
 theorem model64OfBinarySingleNaNFloat_Bdiv_RNE
@@ -10277,7 +10278,7 @@ private theorem roundRSqrtBinaryFiniteLtEmax {prec emax : Int}
   have hceilingFormat : FloatSpec.Core.Generic_fmt.generic_format 2
       (FLT_exp (3 - emax - prec) prec) ceiling := by
     have hfexp : FLT_exp (3 - emax - prec) prec (emax - 1) ≤ emax - 1 := by
-      unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+      unfold FLT_exp
       have hprec := (inferInstance : Prec_gt_0 prec).pos
       have hemax := (inferInstance : Prec_lt_emax prec emax).emax_ge_2
       apply max_le
@@ -12315,7 +12316,7 @@ private theorem ulp_eq_boundary_step_of_mantissa_nonboundary {prec emax : Int}
     have hlarge : 3 - emax - prec + prec < M := lt_of_not_ge hnot
     have hexLarge : ex = M - prec := by
       rw [hexCanon]
-      unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+      unfold FLT_exp
       rw [max_eq_left]
       omega
     have hxrepr : (mx : ℝ) * (2 : ℝ) ^ ex = (2 : ℝ) ^ (M - 1) := by
@@ -12349,7 +12350,7 @@ private theorem ulp_eq_boundary_step_of_mantissa_nonboundary {prec emax : Int}
     exact hmant hboundary
   have hstep : FLT_exp (3 - emax - prec) prec M =
       FLT_exp (3 - emax - prec) prec (M - 1) := by
-    unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold FLT_exp
     rw [max_eq_right, max_eq_right]
     · omega
     · omega
@@ -12413,10 +12414,10 @@ private theorem Bpred_pos'_positive_correct {prec emax : Int}
   have hed : ed = fp (FloatSpec.Core.Raux.mag 2 xr - 1) := by
     simp [ed, fp, xr, x, hfrexpMag]
   have heminEd : 3 - emax - prec ≤ ed := by
-    simp [ed, fp, FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+    simp [ed, fp, FLT_exp]
   have hedMax : ed < emax := by
     rw [hed]
-    unfold fp FLT_exp FloatSpec.Core.FLT.FLT_exp
+    unfold fp FLT_exp
     apply max_lt
     · have hprecPos := (inferInstance : Prec_gt_0 prec).pos
       omega
@@ -12872,7 +12873,7 @@ theorem Bsucc'_correct {prec emax : Int}
       have hsentinel :
           FLT_exp (3 - emax - prec) prec (-2 * emax - prec) =
             3 - emax - prec := by
-        unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+        unfold FLT_exp
         apply max_eq_right
         have hprec := (inferInstance : Prec_gt_0 prec).pos
         omega
@@ -15268,7 +15269,7 @@ private theorem exp_lt {prec emax : Int} (mx my : Nat) (ex ey : Int)
     (hx : specFloat_bounded (prec := prec) (emax := emax) mx ex = true)
     (hy : specFloat_bounded (prec := prec) (emax := emax) my ey = true)
     (he : ex < ey) : (mx : Real) * (2 : Real) ^ ex < (my : Real) * (2 : Real) ^ ey := by
-  let fexp := _root_.FLT_exp (3 - emax - prec) prec
+  let fexp := FloatSpec.Core.FLT.FLT_exp (3 - emax - prec) prec
   let fx : FloatSpec.Core.Defs.FlocqFloat 2 := ⟨mx, ex⟩
   let fy : FloatSpec.Core.Defs.FlocqFloat 2 := ⟨my, ey⟩
   have hcxTrip := canonical_bounded_nat
@@ -15290,7 +15291,7 @@ private theorem exp_lt {prec emax : Int} (mx my : Nat) (ex ey : Int)
     rw [hcex, hcey]; exact he
   have hm : FloatSpec.Core.Raux.mag 2 (F2R fx) < FloatSpec.Core.Raux.mag 2 (F2R fy) := by
     by_contra hn
-    have hmono := FloatSpec.Core.FLT.FLT_exp_monotone prec (3 - emax - prec)
+    have hmono := FloatSpec.Core.FLT.FLT_exp_monotone (3 - emax - prec) prec
     have hh := hmono.mono (le_of_not_gt hn)
     exact (not_lt_of_ge hh) hc
   have hlt := FloatSpec.Core.Raux.lt_mag 2 (F2R fx) (F2R fy) (by decide) hfy hm

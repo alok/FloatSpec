@@ -21,13 +21,13 @@ instance : ValidRadix 10 := ⟨by decide⟩
 instance : Prec_gt_0 3 := ⟨by decide⟩
 instance : Fact ((0 : Int) < 3) := ⟨by decide⟩
 
-/-- Flocq's `FLT_exp emin prec`, `FTZ_exp emin prec` take `emin` first;
-the FloatSpec ports take `prec` first. -/
+/-- Flocq's `FLT_exp emin prec` and `FTZ_exp emin prec`, which take `emin`
+first. -/
 def fexp_of : Int → Int → Int
   | 0 => FLX.FLX_exp 3
-  | 1 => FLT.FLT_exp 3 (-3)
+  | 1 => FLT.FLT_exp (-3) 3
   | 2 => FIX.FIX_exp (-1)
-  | _ => FTZ.FTZ_exp 3 (-3)
+  | _ => FTZ.FTZ_exp (-3) 3
 
 def choice_of : Int → Bool → Int → Location → Int
   | 0 => rnd_DN

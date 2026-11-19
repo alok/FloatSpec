@@ -12,6 +12,7 @@ import Mathlib.Basic.Real.Basic
 
 open Real
 open FloatSpec.Core.Defs
+open FloatSpec.Core.FLT (FLT_exp)
 
 set_option linter.style.haveILetI false
 
@@ -275,32 +276,32 @@ theorem round_N_opp_sym (emin prec : Int) [Prec_gt_0 prec] (choice : Int → Boo
     simpa [ht] using hsym.symm
   simpa [hchoice_ext] using h
 
--- Coq: `Fast2Sum_correct`
-noncomputable def Fast2Sum_round
-    (emin prec : Int) (choice : Int → Bool) (z : ℝ) : ℝ :=
-  FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
-    (FloatSpec.Core.Generic_fmt.Znearest choice) z
-
-noncomputable def Fast2Sum_result
-    (emin prec : Int) (choice : Int → Bool) (x y : ℝ) : Prop :=
-  let a := Fast2Sum_round emin prec choice (x + y)
-  let b := Fast2Sum_round emin prec choice
-    (y + Fast2Sum_round emin prec choice (x - a))
-  a + b = x + y
-
 /-- Coq: `Fast2Sum_correct`.
 
-For FLT radix-2 inputs `x` and `y`, the Fast2Sum correction term restores the
-exact sum when `|y| <= |x|`. -/
-theorem Fast2Sum_correct (emin prec : Int) [Prec_gt_0 prec]
+For FLT radix-2 inputs `x` and `y` with `|y| ≤ |x|`, the Fast2Sum correction
+term restores the exact sum. Coq's section `Let`s `a := round_flt (x+y)` and
+`b := round_flt (y + round_flt (x-a))` are expanded, as in the closed Rocq
+statement. The section's `Prec_gt_0 prec` context is unused there, so it is
+absent here too; the proof derives it from `1 < prec`. -/
+@[flocq_source "src/Pff/Pff2Flocq.v" 65 "Fast2Sum_correct"]
+theorem Fast2Sum_correct (emin prec : Int)
     (choice : Int → Bool)
-    (hprec : precisionNotZero prec) (hemin : emin ≤ 0)
+    (hprec : 1 < prec) (hemin : emin ≤ 0)
     (hchoice : ∀ t : Int, choice t = ! choice (-(t + 1)))
     (x y : ℝ)
     (hx_fmt : generic_format 2 (FLT_exp emin prec) x)
     (hy_fmt : generic_format 2 (FLT_exp emin prec) y)
     (hAbs : |y| ≤ |x|) :
-    Fast2Sum_result emin prec choice x y := by
+    FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) +
+      FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice)
+        (y + FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+          (FloatSpec.Core.Generic_fmt.Znearest choice)
+          (x - FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+            (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y))) =
+      x + y := by
+  haveI : Prec_gt_0 prec := ⟨by omega⟩
   let round_flt : ℝ → ℝ := fun z =>
     FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
       (FloatSpec.Core.Generic_fmt.Znearest choice) z
@@ -518,42 +519,51 @@ theorem Fast2Sum_correct (emin prec : Int) [Prec_gt_0 prec]
     have hx : x - a = -(a - x) := by ring
     rw [hx]
     exact hsym
-  change Fast2Sum_result emin prec choice x y
-  unfold Fast2Sum_result Fast2Sum_round
   change a + round_flt (y + round_flt (x - a)) = x + y
   rw [hround_x_sub_a]
   have hy_sub : y + -round_flt (a - x) = y - round_flt (a - x) := by ring
   rw [hy_sub, K']
   ring
 
--- Coq: `TwoSum_correct`
-noncomputable def TwoSum_round
-    (emin prec : Int) (choice : Int → Bool) (z : ℝ) : ℝ :=
-  FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
-    (FloatSpec.Core.Generic_fmt.Znearest choice) z
-
-noncomputable def TwoSum_result
-    (emin prec : Int) (choice : Int → Bool) (x y : ℝ) : Prop :=
-  let a := TwoSum_round emin prec choice (x + y)
-  let x' := TwoSum_round emin prec choice (a - x)
-  let dx := TwoSum_round emin prec choice
-    (x - TwoSum_round emin prec choice (a - x'))
-  let dy := TwoSum_round emin prec choice (y - x')
-  let b := TwoSum_round emin prec choice (dx + dy)
-  a + b = x + y
-
 /-- Coq: `TwoSum_correct`.
 
 For FLT radix-2 inputs `x` and `y`, the Knuth/TwoSum correction term restores
-the exact sum. -/
-theorem TwoSum_correct (emin prec : Int) [Prec_gt_0 prec]
+the exact sum. Coq's section `Let`s are expanded, as in the closed Rocq
+statement: `a := round_flt (x+y)`, `x' := round_flt (a-x)`,
+`dx := round_flt (x - round_flt (a-x'))`, `dy := round_flt (y-x')` and
+`b := round_flt (dx+dy)`, with conclusion `a + b = x + y`. The section's
+`Prec_gt_0 prec` context is unused there, so it is absent here too; the proof
+derives it from `1 < prec`. -/
+@[flocq_source "src/Pff/Pff2Flocq.v" 200 "TwoSum_correct"]
+theorem TwoSum_correct (emin prec : Int)
     (choice : Int → Bool)
-    (hprec : precisionNotZero prec) (hemin : emin ≤ 0)
+    (hprec : 1 < prec) (hemin : emin ≤ 0)
     (hchoice : ∀ t : Int, choice t = ! choice (-(t + 1)))
     (x y : ℝ)
     (hx_fmt : generic_format 2 (FLT_exp emin prec) x)
     (hy_fmt : generic_format 2 (FLT_exp emin prec) y) :
-    TwoSum_result emin prec choice x y := by
+    FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) +
+      FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+        (FloatSpec.Core.Generic_fmt.Znearest choice)
+        (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+            (FloatSpec.Core.Generic_fmt.Znearest choice)
+            (x - FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+              (FloatSpec.Core.Generic_fmt.Znearest choice)
+              (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                  (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) -
+                FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                  (FloatSpec.Core.Generic_fmt.Znearest choice)
+                  (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                    (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) - x))) +
+          FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+            (FloatSpec.Core.Generic_fmt.Znearest choice)
+            (y - FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+              (FloatSpec.Core.Generic_fmt.Znearest choice)
+              (FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
+                (FloatSpec.Core.Generic_fmt.Znearest choice) (x + y) - x))) =
+      x + y := by
+  haveI : Prec_gt_0 prec := ⟨by omega⟩
   let round_flt : ℝ → ℝ := fun z =>
     FloatSpec.Core.Generic_fmt.roundR 2 (FLT_exp emin prec)
       (FloatSpec.Core.Generic_fmt.Znearest choice) z
@@ -792,8 +802,6 @@ theorem TwoSum_correct (emin prec : Int) [Prec_gt_0 prec]
             (Iminus fy (Iminus (Iplus fx fy) fx))) =
         round_flt (dx + dy) := by
     rw [hIplus_val, hdx, hdy]
-  change TwoSum_result emin prec choice x y
-  unfold TwoSum_result TwoSum_round
   change a + round_flt (dx + dy) = x + y
   rw [← hb]
   calc
@@ -833,7 +841,7 @@ theorem C_format (beta emin prec s : Int) [ValidRadix beta] [Prec_gt_0 prec]
   · simpa [FloatSpec.Core.Defs.F2R, hF2R, n, m,
       FloatSpec.Core.Raux.bpow, hpow_cast] using hfmt
   intro hm_ne
-  simp [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, FloatSpec.Core.FLT.FLT_exp,
+  simp [FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
     FloatSpec.Core.Defs.F2R, m]
   constructor
   · have hmag_le :
@@ -2258,7 +2266,7 @@ theorem Dekker (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
     have hz' : generic_format beta (FLT_exp (-bnd.dExp) prec) z := by
       simpa [hbndExp] using hz
     have h := format_is_pff_format_can beta bnd prec hpBound hprec z hz'
-    simpa [PFcanonic, pff_to_R_aux, pff_to_flocq, bo] using h
+    simpa [PFcanonic, FtoRradix, pff_to_flocq, bo] using h
   have hround (z : ℝ) :
       ∃ f : FloatSpec.Core.Defs.FlocqFloat beta,
         Fcanonic (beta:=beta) beta bo f ∧
@@ -2408,7 +2416,7 @@ theorem ErrFMA_bounded (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   let rnd := FloatSpec.Core.Generic_fmt.Znearest choice
   let r1 := FloatSpec.Core.Generic_fmt.roundR beta (FLT_exp emin prec) rnd (a * x + y)
   let u1 := FloatSpec.Core.Generic_fmt.roundR beta (FLT_exp emin prec) rnd (a * x)
@@ -2767,7 +2775,7 @@ theorem ErrFMA_error_value_formats (beta emin prec : Int) [ValidRadix beta] [Pre
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hu2_fmt : generic_format beta (FLT_exp emin prec) u2 := by
     have hprod_err :
         generic_format beta (FLT_exp emin prec)
@@ -3845,7 +3853,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
   haveI : FloatSpec.Core.Generic_fmt.Monotone_exp (FLT_exp emin prec) := by
     simpa [FLT_exp] using
       (inferInstance :
-        FloatSpec.Core.Generic_fmt.Monotone_exp (FloatSpec.Core.FLT.FLT_exp prec emin))
+        FloatSpec.Core.Generic_fmt.Monotone_exp (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hU1_bound :
       FloatSpec.Core.Raux.bpow beta (emin + 4 * prec - 3) ≤ |a * x| := by
     rcases U1 with hzero | hbound
@@ -4013,7 +4021,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
             (x := u1) (e := emin + 4 * prec - 2) hβ
             (by simpa [FloatSpec.Core.Raux.bpow, hu1_exp] using hu1_strong)
         have hle_fexp : emin + prec - 1 ≤ FLT_exp emin prec (emin + 4 * prec - 2) := by
-          simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simp [FLT_exp]
           omega
         exact le_trans hle_fexp hcexp
       have hy_cexp :
@@ -4024,7 +4032,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
             (x := y) (e := emin + 2 * prec + 1) hβ
             (by simpa [FloatSpec.Core.Raux.bpow] using hy_bound)
         have hle_fexp : emin + prec - 1 ≤ FLT_exp emin prec (emin + 2 * prec + 1) := by
-          simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simp [FLT_exp]
           omega
         exact le_trans hle_fexp hcexp
       have hu2_cexp :
@@ -4037,7 +4045,7 @@ theorem V2_Und5 (beta emin prec : Int) [ValidRadix beta] [Prec_gt_0 prec]
             (x := u2) (e := emin + 2 * prec - 1) hβ
             (by simpa [FloatSpec.Core.Raux.bpow, hu2_exp] using hu2_bound)
         have hle_fexp : emin + prec - 1 ≤ FLT_exp emin prec (emin + 2 * prec - 1) := by
-          simp [FLT_exp, FloatSpec.Core.FLT.FLT_exp]
+          simp [FLT_exp]
           omega
         exact le_trans hle_fexp hcexp
       have hsum_ne : u1 + y + u2 ≠ 0 := by
@@ -4164,7 +4172,7 @@ theorem ErrFMA_correct_simpl_of_u2_eq_zero (beta emin prec : Int) [ValidRadix be
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hax_fmt : generic_format beta (FLT_exp emin prec) (a * x) := by
     have hfmt := FloatSpec.Core.Generic_fmt.generic_format_roundR
       (beta := beta) (fexp := FLT_exp emin prec) (rnd := rnd)
@@ -4658,7 +4666,7 @@ theorem ErrFmaAppr_format_u2_v2 (beta emin prec : Int) [ValidRadix beta] [Prec_g
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   have hu2_fmt : generic_format beta (FLT_exp emin prec) u2 := by
     have hprod_err :
         generic_format beta (FLT_exp emin prec)
@@ -5555,7 +5563,7 @@ theorem U3_discri1 (emin prec : Int) [Prec_gt_0 prec]
     simpa [FLT_exp] using
       (inferInstance :
         FloatSpec.Core.Generic_fmt.Monotone_exp
-          (FloatSpec.Core.FLT.FLT_exp prec emin))
+          (FloatSpec.Core.FLT.FLT_exp emin prec))
   haveI : FloatSpec.Core.Ulp.Exp_not_FTZ (FLT_exp emin prec) := by
     refine ⟨?_⟩
     intro k
@@ -5908,7 +5916,7 @@ theorem U5_discri1_aux (emin prec : Int) [Prec_gt_0 prec]
       simpa [FLT_exp] using
         (inferInstance :
           FloatSpec.Core.Generic_fmt.Monotone_exp
-            (FloatSpec.Core.FLT.FLT_exp prec emin))
+            (FloatSpec.Core.FLT.FLT_exp emin prec))
     have hsum_fmt : generic_format 2 (FLT_exp emin prec) (x + y) :=
       generic_format_plus_weak (beta := 2) (fexp := FLT_exp emin prec)
         x y hx hy (by decide : (1 : Int) < 2) hsum_small
@@ -6099,10 +6107,10 @@ theorem discri_bound_from_pff_delta (emin prec : Int) [Prec_gt_0 prec]
     (d target : ℝ) (fd : PffFloat 2)
     (hprec : 1 < prec)
     (hemin : emin ≤ 0)
-    (hfd_val : pff_to_R_aux 2 fd = d)
+    (hfd_val : FtoRradix 2 fd = d)
     (hfd_bound : PFbounded (make_bound 2 prec emin) fd)
     (hdelta :
-      |pff_to_R_aux 2 fd - target| ≤
+      |FtoRradix 2 fd - target| ≤
         2 * PFulp 2 (make_bound 2 prec emin) prec fd) :
     |d - target| ≤
       2 * ulp 2 (FLT_exp emin prec) d := by
@@ -6122,7 +6130,7 @@ theorem discri_bound_from_pff_delta (emin prec : Int) [Prec_gt_0 prec]
     have h' :
         PFulp 2 (make_bound 2 prec emin) prec fd =
           ulp 2 (FLT_exp (-(make_bound 2 prec emin).dExp) prec)
-            (pff_to_R_aux 2 fd) :=
+            (FtoRradix 2 fd) :=
       Fulp_ulp 2 (make_bound 2 prec emin) prec hpBound hprec fd hfd_bound
     simpa [hbnd_dExp, hfd_val] using h'
   simpa [hfd_val, hFulpUlp] using hdelta
@@ -6308,7 +6316,7 @@ private theorem discri_correct_test_nonexceptional
       FloatSpec.Core.Generic_fmt.roundR] using h
   have hpMagNormal :
       (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fp| := by
+        |FtoRradix 2 fp| := by
     have hpow := FloatSpec.Core.Raux.bpow_le 2
       (emin + prec - 1) (emin + 3 * prec) hbeta (by omega)
     have hle : FloatSpec.Core.Raux.bpow 2 (emin + prec - 1) ≤ |p| :=
@@ -6316,7 +6324,7 @@ private theorem discri_correct_test_nonexceptional
     simpa [hbndExp, hfpAlg, FloatSpec.Core.Raux.bpow] using hle
   have hqMagNormal :
       (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fq| := by
+        |FtoRradix 2 fq| := by
     have hpow := FloatSpec.Core.Raux.bpow_le 2
       (emin + prec - 1) (emin + 3 * prec) hbeta (by omega)
     have hle : FloatSpec.Core.Raux.bpow 2 (emin + prec - 1) ≤ |q| :=
@@ -6340,7 +6348,7 @@ private theorem discri_correct_test_nonexceptional
     simpa [p, q, dp, dq, t, s, d, R, rnd, choice] using
       hdMag hbbNe hacNe hpqNe
   have hftExpGt : emin < ft.Fexp := by
-    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |pff_to_R_aux 2 ft| := by
+    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |FtoRradix 2 ft| := by
       have := le_trans
         (bpow_le_plain 2 (emin + prec) (emin + 2 * prec) hbeta (by omega)) htMag'
       simpa [hftAlg, FloatSpec.Core.Raux.bpow] using this
@@ -6348,14 +6356,14 @@ private theorem discri_correct_test_nonexceptional
       (by simpa [bo] using hftBound)
       hmag
   have hfdExpGt : emin < fd.Fexp := by
-    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |pff_to_R_aux 2 fd| := by
+    have hmag : (2 : ℝ) ^ (emin + prec) ≤ |FtoRradix 2 fd| := by
       simpa [hfdVal, FloatSpec.Core.Raux.bpow] using hdMag'
     exact FloatFexp_gt 2 bnd prec hpBound (by omega) emin fd
       (by simpa [bo] using hfdBound)
       hmag
   have hfdNormal : Fnormal (beta:=2) 2 bo fd := by
     have hmag : (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fd| := by
+        |FtoRradix 2 fd| := by
       have := le_trans
         (bpow_le_plain 2 (emin + prec - 1) (emin + prec) hbeta (by omega)) hdMag'
       simpa [hbndExp, hfdVal, FloatSpec.Core.Raux.bpow] using this
@@ -6372,7 +6380,7 @@ private theorem discri_correct_test_nonexceptional
         hsMag hbbNe hacNe (hsNonexact hsecond)
     right
     have hmag : (2 : ℝ) ^ (-bnd.dExp + prec - 1) ≤
-        |pff_to_R_aux 2 fs| := by
+        |FtoRradix 2 fs| := by
       simpa [hbndExp, hfsAlg, FloatSpec.Core.Raux.bpow] using hsMag'
     simpa [PFnormal, toFboundSkel, bo] using
       CanonicGeNormal 2 bnd prec hpBound hprecNZ fs

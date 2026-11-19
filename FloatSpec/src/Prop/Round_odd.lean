@@ -21,6 +21,7 @@ attribute [local simp] rnd_floor_eq rnd_ceil_eq
 
 open Real
 open FloatSpec.Calc.Round
+open FloatSpec.Core.FLT (FLT_exp)
 
 variable (beta : Int) [ValidRadix beta]
 variable (fexp : Int → Int)
@@ -2756,7 +2757,7 @@ theorem mag_round_odd_from_explicit_payload
         have hp_ge_two : (2 : Int) ≤ prec := Int.add_one_le_iff.mpr hprec
         have hleft : e + 1 - prec ≤ e := by omega
         have hright : emin ≤ e := le_of_lt (by simpa [e] using hxmag)
-        simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp] using
+        simpa [FLT_exp] using
           (max_le_iff.mpr ⟨hleft, hright⟩)
       have hdiff_cast :
           (Int.toNat (e - FLT_exp emin prec (e + 1)) : Int) =
@@ -2838,7 +2839,7 @@ theorem mag_round_odd_from_explicit_payload
           have hflt_lt : FLT_exp emin prec (e + 1) < e := by
             have hleft : e + 1 - prec < e := by omega
             have hright : emin < e := by simpa [e] using hxmag
-            simpa [FLT_exp, FloatSpec.Core.FLT.FLT_exp] using
+            simpa [FLT_exp] using
               (max_lt_iff.mpr ⟨hleft, hright⟩)
           have hcast_pos :
               (0 : Int) < (Int.toNat (e - FLT_exp emin prec (e + 1)) : Int) := by
@@ -2996,15 +2997,13 @@ theorem fexp_round_odd_from_explicit_payload
         have hp_ge_one : (1 : Int) ≤ prec :=
           Int.add_one_le_iff.mpr (Prec_gt_0.pos : 0 < prec)
         omega
-      simp [FloatSpec.Core.Generic_fmt.cexp, hmag_r, FLT_exp,
-        FloatSpec.Core.FLT.FLT_exp, hsub_le]
+      simp [FloatSpec.Core.Generic_fmt.cexp, hmag_r, FLT_exp, hsub_le]
     have hcexp_x :
         FloatSpec.Core.Generic_fmt.cexp beta (FLT_exp emin prec) x = emin := by
       have hsub_le : FloatSpec.Core.Raux.mag beta x - prec ≤ emin := by
         have hprec_nonneg : (0 : Int) ≤ prec := le_of_lt (Prec_gt_0.pos : 0 < prec)
         omega
-      simp [FloatSpec.Core.Generic_fmt.cexp, FLT_exp,
-        FloatSpec.Core.FLT.FLT_exp, hsub_le]
+      simp [FloatSpec.Core.Generic_fmt.cexp, FLT_exp, hsub_le]
     simpa [r, hcexp_r, hcexp_x]
   · have hxmag : emin < FloatSpec.Core.Raux.mag beta x := lt_of_not_ge hsmall
     have hmag := mag_round_odd_from_explicit_payload
@@ -3031,11 +3030,11 @@ theorem mag_round_odd
       intro e
       constructor
       · intro hlarge
-        simp only [FLT_exp, FloatSpec.Core.FLT.FLT_exp] at hlarge ⊢
+        simp only [FLT_exp] at hlarge ⊢
         rcases max_lt_iff.mp hlarge with ⟨_, hemin_lt⟩
         exact max_lt (by omega) hemin_lt
       · intro hsmall
-        simp only [FLT_exp, FloatSpec.Core.FLT.FLT_exp] at hsmall ⊢
+        simp only [FLT_exp] at hsmall ⊢
         by_cases he : e ≤ emin
         · have hleft : e - prec ≤ emin := by omega
           have hnext : emin + 1 - prec ≤ emin := by omega
@@ -3065,11 +3064,11 @@ theorem fexp_round_odd
       intro e
       constructor
       · intro hlarge
-        simp only [FLT_exp, FloatSpec.Core.FLT.FLT_exp] at hlarge ⊢
+        simp only [FLT_exp] at hlarge ⊢
         rcases max_lt_iff.mp hlarge with ⟨_, hemin_lt⟩
         exact max_lt (by omega) hemin_lt
       · intro hsmall
-        simp only [FLT_exp, FloatSpec.Core.FLT.FLT_exp] at hsmall ⊢
+        simp only [FLT_exp] at hsmall ⊢
         by_cases he : e ≤ emin
         · have hleft : e - prec ≤ emin := by omega
           have hnext : emin + 1 - prec ≤ emin := by omega

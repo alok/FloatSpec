@@ -10,6 +10,8 @@ and `Zpower`; this namespace keeps that boundary exact and reuses the existing
 implementation once the source hypotheses establish positive widths.
 -/
 
+open FloatSpec.Core.FLT (FLT_exp)
+
 namespace FloatSpec.IEEE754.Bits.Source
 
 set_option linter.coqSource true
@@ -225,7 +227,7 @@ private theorem finite_source_facts {mw ew : Int} (Hmw : 0 < mw)
   simp only [specFloat_bounded, Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨hc, _⟩
   simp only [canonical_mantissa, beq_iff_eq] at hc
-  unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hc
+  unfold FLT_exp at hc
   constructor
   · unfold sourceEmin
     rw [hc]
@@ -421,7 +423,7 @@ private theorem spec_bounded_subnormal {prec emax : Int} {k n : Nat}
   unfold specFloat_bounded canonical_mantissa
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   constructor
-  · unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  · unfold FLT_exp
     have hd : FloatSpec.Core.Digits.Zdigits 2 (n : Int) ≤ (k : Int) :=
       FloatSpec.Core.Digits.Zdigits_le_Zpower (beta := 2) (e := (k : Int)) (x := (n : Int))
         (by simp [FloatSpec.Core.Zaux.Zpower]; exact_mod_cast hnlt) (by decide)
@@ -440,7 +442,7 @@ private theorem spec_bounded_normal {prec emax : Int} {k n : Nat} {e : Int}
   unfold specFloat_bounded canonical_mantissa
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   constructor
-  · unfold FLT_exp FloatSpec.Core.FLT.FLT_exp
+  · unfold FLT_exp
     have hzd : FloatSpec.Core.Digits.Zdigits 2 (n : Int) = prec := by
       have htrip := FloatSpec.Core.Digits.Zdigits_unique_from_nonzero_payload
         (beta:=2) (n:=(n:Int)) (e:=prec) (hβ := by decide)
@@ -631,7 +633,7 @@ private theorem finite_subnormal_exp_eq {mw ew : Int} (Hmw : 0 < mw)
   simp only [specFloat_bounded, Bool.and_eq_true, decide_eq_true_eq] at hc
   have hcanon := hc.1
   simp only [canonical_mantissa, beq_iff_eq] at hcanon
-  unfold FLT_exp FloatSpec.Core.FLT.FLT_exp at hcanon
+  unfold FLT_exp at hcanon
   have hfirst : FloatSpec.Core.Digits.Zdigits 2 (n : Int) + e - sourcePrec mw < e := by
     unfold sourcePrec
     omega
