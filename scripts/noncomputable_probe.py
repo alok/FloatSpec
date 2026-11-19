@@ -29,7 +29,7 @@ the declarations that became removable.
 
 Report-only: removable and inconclusive declarations never fail the run. It
 exits 1 only when the probe cannot vouch for itself: it runs on another Lean
-than 4.34, it did not load a FloatSpec module, or the copy of a computable
+than 4.36, it did not load a FloatSpec module, or the copy of a computable
 (non-recursive) control definition does not compile.
 """
 
@@ -52,7 +52,7 @@ COLUMNS = ['file:line', 'name', 'kind', 'status', 'joint_only', 'root_cause', 'r
 STATUSES = ('removable', 'necessary', 'inconclusive')
 # The probe reads Lean compiler internals (see its docstring); review it before
 # trusting it on another toolchain.
-PINNED_LEAN = '4.34.'
+PINNED_LEAN = '4.36.'
 
 
 @dataclass(frozen=True)

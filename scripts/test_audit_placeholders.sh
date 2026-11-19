@@ -100,9 +100,9 @@ config_term	example : 2 + 2 = 4 := by decide (config := ⟨false, true, true, fa
 native_config	def nativeConfig : Lean.Parser.Tactic.DecideConfig := ⟨false, true, true, false⟩
 native_config	open Lean Elab Tactic in\nelab "native_by_elaborator" : tactic => do evalNativeDecide (← getRef)
 bv_decide	example (x : BitVec 4) : x &&& x = x := by bv_decide
-compiler_trust	example := @Lean.ofReduceBool
-compiler_trust	example := @Lean.«ofReduceBool»
-compiler_trust	example : True := Lean.trustCompiler
+compiler_trust	example := @Lean.Meta.nativeEqTrue
+compiler_trust	example := @Lean.Meta.«nativeEqTrue»
+compiler_trust	-- Legacy compiler-trust names stay rejected: ofReduceBool, trustCompiler.
 sorry_ax	example : False := sorryAx False false
 sorry_meta	open Lean Elab Tactic in\nelab "trust_me" : tactic => do admitGoal (← getMainGoal)\nexample : False := by trust_me
 sorry_option	set_option debug.byAsSorry true in\nexample : 1 = 2 := by simp

@@ -4,8 +4,29 @@ import FloatSpec.src.IEEE754.ComputableCompare
 import Lean.Util.CollectAxioms
 import Lean.Compiler.ImplementedByAttr
 import Lean.Compiler.ExternAttr
+import Lean.Meta.Constructions.CtorIdx
 
 open Lean Elab Command
+
+/-- Lean v4.36+ auto-generates `T.ctorIdx` with `@[implemented_by T.ctorIdx._impl]`
+(an `unsafe` wrapper around `Lean.getObjTagNat`) for every multi-constructor inductive. -/
+private def isCompilerCtorIdx (env : Environment) (name : Name) : Bool :=
+  (isCtorIdxCore? env name).isSome &&
+  (getExternAttrData? env name).isNone &&
+  Compiler.getImplementedBy? env name == some (Name.mkStr name "_impl")
+
+private def isCompilerCtorIdxImpl (env : Environment) (name : Name) (info : ConstantInfo) : Bool :=
+  match name with
+  | .str ctorIdxName "_impl" =>
+    isCompilerCtorIdx env ctorIdxName &&
+    match info with
+    | .defnInfo d =>
+      let rec peel : Expr → Expr
+        | .lam _ _ b _ => peel b
+        | e => e
+      (peel d.value).isAppOfArity ``getObjTagNat 2
+    | _ => false
+  | _ => false
 
 -- Inspect elaborated declarations, including theorem and opaque bodies.
 -- The environment's transitive axiom collector catches propagation through
@@ -26,8 +47,10 @@ run_cmd do
     if origin.toString.startsWith "FloatSpec.src." then
       count := count + 1
       if let .axiomInfo _ := info then axioms := axioms.push name.toString
-      if info.isUnsafe then unsafeDecls := unsafeDecls.push name.toString
-      if (Compiler.getImplementedBy? env name).isSome || (getExternAttrData? env name).isSome then
+      if info.isUnsafe && !isCompilerCtorIdxImpl env name info then
+        unsafeDecls := unsafeDecls.push name.toString
+      if ((Compiler.getImplementedBy? env name).isSome || (getExternAttrData? env name).isSome) &&
+          !isCompilerCtorIdx env name then
         overrides := overrides.push name.toString
       if info.getUsedConstantsAsSet.contains ``sorryAx then
         directSorry := directSorry.push name.toString

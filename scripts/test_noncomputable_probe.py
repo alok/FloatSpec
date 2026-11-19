@@ -96,7 +96,7 @@ EXPECTED = {
 
 
 def report(*candidates: dict, failed: tuple = (), compiled: int = 1,
-           modules: tuple = ('M',), version: str = '4.34.0') -> dict:
+           modules: tuple = ('M',), version: str = '4.36.0') -> dict:
     return {'lean_version': version, 'modules': list(modules), 'candidates': list(candidates),
             'controls': {'compiled': compiled, 'failed': list(failed), 'recursive_not_copied': []}}
 
@@ -280,7 +280,7 @@ class ReportTests(unittest.TestCase):
                                     'control f did not compile as a copy: boom',
                                     'no control compiled; the probe checked nothing'])
         self.assertEqual(probe.self_check(report(version='4.35.0'), ['M']), [
-            'the probe is pinned to Lean 4.34.x; review scripts/NoncomputableProbe.lean '
+            'the probe is pinned to Lean 4.36.x; review scripts/NoncomputableProbe.lean '
             'against Lean 4.35.0'])
 
 

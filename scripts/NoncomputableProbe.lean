@@ -34,7 +34,7 @@ compiled the same way, as controls; every copy must compile. A recursive
 definition is compiled from its `_unsafe_rec` pre-definition, which its kernel
 body does not carry, so it is listed and not copied.
 
-Prints one JSON document on stdout. It relies on Lean 4.34 compiler internals
+Prints one JSON document on stdout. It relies on Lean 4.36 compiler internals
 (`compileDecls` re-tagging, the `dependsOnNoncomputable` messages,
 `_unsafe_rec`, IR lookup) and is pinned to that toolchain.
 -/
@@ -101,7 +101,7 @@ partial def withoutContext : MessageData → MessageData
   | .tagged t m => .tagged t (withoutContext m)
   | m => m
 
-/-- The constant that the two `lean.dependsOnNoncomputable` errors of Lean 4.34
+/-- The constant that the two `lean.dependsOnNoncomputable` errors of Lean 4.36
 (`checkComputable` in `LCNF/ToLCNF.lean`) blame. -/
 def blameOf? (message : String) : Option String :=
   match message.splitOn "because it depends on '" with

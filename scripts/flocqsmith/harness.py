@@ -182,14 +182,14 @@ def classify_error(message: Message, path: str) -> Outcome:
     return Outcome("harness", detail=f"unclassified Lean error ({kind}): {message.data[:300]}")
 
 
-# ``decide +kernel`` rejection texts, pinned to Lean v4.34.0 (tested). When the
+# ``decide +kernel`` rejection texts, pinned to Lean v4.36.0 (tested). When the
 # kernel rejects the proof, Lean diagnoses with elaborator reduction: it says
 # "proved that the proposition ... is false" only if *Meta* can evaluate the
-# instance, and "failed for proposition ... did not reduce" otherwise. Neither
+# instance, and "failed to reduce ... to `true` or `false`" otherwise. Neither
 # text is a kernel verdict, so a rejection is re-checked with the negated
 # statement: the kernel proving ``¬ (prog = expected)`` is the mismatch.
 DECIDE_REJECTION_PREFIXES = ("Tactic `decide` proved that the proposition",
-                             "Tactic `decide` failed for proposition")
+                             "Tactic `decide` failed to reduce")
 
 
 def is_decide_rejection(message: Message) -> bool:

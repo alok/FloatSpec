@@ -2946,7 +2946,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Zaux.ZOdiv_small_abs": {
           "type_hash": "3263998207",
-          "value_hash": "4269433643",
+          "value_hash": "458598595",
           "noncomputable": false
         }
       }
@@ -4232,7 +4232,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Zaux.Zpos_div_eucl_aux1_correct": {
           "type_hash": "1353875612",
-          "value_hash": "1839261790",
+          "value_hash": "1797117199",
           "noncomputable": false
         }
       }
@@ -4402,7 +4402,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Zaux.iter_pos_nat": {
           "type_hash": "968847353",
-          "value_hash": "3465665123",
+          "value_hash": "3423944957",
           "noncomputable": false
         }
       }
@@ -6355,7 +6355,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zfloor_IZR": {
           "type_hash": "2423841312",
-          "value_hash": "161646197",
+          "value_hash": "4241813180",
           "noncomputable": false
         }
       }
@@ -6439,7 +6439,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zceil_lb": {
           "type_hash": "658760890",
-          "value_hash": "3738600008",
+          "value_hash": "3808801344",
           "noncomputable": false
         }
       }
@@ -6502,7 +6502,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zceil_IZR": {
           "type_hash": "173550232",
-          "value_hash": "978711953",
+          "value_hash": "3377119181",
           "noncomputable": false
         }
       }
@@ -6586,7 +6586,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Ztrunc_IZR": {
           "type_hash": "502297056",
-          "value_hash": "3141610347",
+          "value_hash": "74952228",
           "noncomputable": false
         }
       }
@@ -6628,7 +6628,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Ztrunc_ceil": {
           "type_hash": "4234519797",
-          "value_hash": "3182834600",
+          "value_hash": "2623747295",
           "noncomputable": false
         }
       }
@@ -6670,7 +6670,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Ztrunc_opp": {
           "type_hash": "3964435226",
-          "value_hash": "2156385000",
+          "value_hash": "4219448234",
           "noncomputable": false
         }
       }
@@ -6691,7 +6691,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Ztrunc_abs": {
           "type_hash": "4074281398",
-          "value_hash": "4187402058",
+          "value_hash": "3957139519",
           "noncomputable": false
         }
       }
@@ -6754,7 +6754,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zaway_IZR": {
           "type_hash": "3225429728",
-          "value_hash": "1814293139",
+          "value_hash": "1749927515",
           "noncomputable": false
         }
       }
@@ -6796,7 +6796,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zaway_floor": {
           "type_hash": "4108898075",
-          "value_hash": "2894589446",
+          "value_hash": "3150114509",
           "noncomputable": false
         }
       }
@@ -6838,7 +6838,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zaway_opp": {
           "type_hash": "3329458399",
-          "value_hash": "691671189",
+          "value_hash": "550319133",
           "noncomputable": false
         }
       }
@@ -6859,7 +6859,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.Zaway_abs": {
           "type_hash": "1220602024",
-          "value_hash": "2994606058",
+          "value_hash": "1288127791",
           "noncomputable": false
         }
       }
@@ -7642,7 +7642,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.mag_bpow": {
           "type_hash": "2533905813",
-          "value_hash": "3206013895",
+          "value_hash": "1689393443",
           "noncomputable": false
         }
       }
@@ -7831,7 +7831,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.mag_mult": {
           "type_hash": "3098814032",
-          "value_hash": "797716093",
+          "value_hash": "478375141",
           "noncomputable": false
         }
       }
@@ -7852,7 +7852,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.mag_plus": {
           "type_hash": "4278275490",
-          "value_hash": "1889066976",
+          "value_hash": "2931253836",
           "noncomputable": false
         }
       }
@@ -7894,7 +7894,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.mag_minus_lb": {
           "type_hash": "3196731959",
-          "value_hash": "3333632577",
+          "value_hash": "720262197",
           "noncomputable": false
         }
       }
@@ -7978,7 +7978,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.mag_1": {
           "type_hash": "4154464129",
-          "value_hash": "2872638352",
+          "value_hash": "2895039358",
           "noncomputable": false
         }
       }
@@ -7999,7 +7999,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Raux.eqb_sym": {
           "type_hash": "3048042204",
-          "value_hash": "2363919278",
+          "value_hash": "586718878",
           "noncomputable": false
         }
       }
@@ -8658,7 +8658,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Digits.digits2_Pnat_correct": {
           "type_hash": "4194556510",
-          "value_hash": "4037833152",
+          "value_hash": "3906332188",
           "noncomputable": false
         }
       }
@@ -8723,7 +8723,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Digits.Zdigit_0": {
           "type_hash": "1676157244",
-          "value_hash": "1910862321",
+          "value_hash": "1498270540",
           "noncomputable": false
         }
       }
@@ -9105,7 +9105,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Digits.Zscale_0": {
           "type_hash": "568816179",
-          "value_hash": "3733964292",
+          "value_hash": "1981171619",
           "noncomputable": false
         }
       }
@@ -9592,7 +9592,7 @@
       "lean_fingerprints": {
         "FloatSpec.Core.Digits.Zdigits_ge_0": {
           "type_hash": "2518565973",
-          "value_hash": "3325210655",
+          "value_hash": "2373200875",
           "noncomputable": false
         }
       }
