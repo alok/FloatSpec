@@ -10,6 +10,11 @@ open Real
 open Classical
 open FloatSpec.Core.FLT (FLT_exp)
 
+-- In Mathlib v4.36.0's module system, `Real.lt` is `@[no_expose]` rather than
+-- `@[irreducible]`; in non-module files `whnf` otherwise unfolds `Real.lt`
+-- through `(2 : ℝ) ^ (1024 : ℤ)` and hits `maxRecDepth`.
+attribute [local irreducible] Real.instLT
+
 namespace FaithfulPrimFloat
 
 /-!

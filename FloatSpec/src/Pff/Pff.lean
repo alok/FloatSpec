@@ -5727,7 +5727,7 @@ theorem FinductNegAux {beta : Int} [ValidRadix beta]
           P q := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro q hdist hq_can hq_nonneg hq_le_p
       rcases lt_or_eq_of_le hq_le_p with hq_lt_p | hq_eq_p
       · let s : FloatSpec.Core.Defs.FlocqFloat beta :=

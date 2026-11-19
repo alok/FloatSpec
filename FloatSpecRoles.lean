@@ -30,7 +30,6 @@ candidates and suggest replacements; nothing silently degrades to plain text.
 -/
 
 open Lean Elab Term Doc
-open scoped Lean.Doc.Syntax
 open FloatSpec.Linter.CoqSource
 
 public meta section
@@ -152,15 +151,15 @@ def nearMisses (env : Environment) (text : String) (limit : Nat := 4) : Array St
   return out
 
 /-- The single code element given to a role. -/
-def codeArg (xs : TSyntaxArray `inline) : DocM StrLit := do
-  let mut codes : Array StrLit := #[]
+def codeArg (xs : TSyntaxArray ``Parser.inline) : DocM VersoCode := do
+  let mut codes : Array VersoCode := #[]
   for stx in xs do
-    match stx with
-    | `(inline|code($s)) => codes := codes.push s
-    | `(inline|$s:str) =>
-      unless s.getString.all (·.isWhitespace) do
+    match InlineView.of stx with
+    | some (.code v) => codes := codes.push v.content
+    | some (.text v) =>
+      unless v.content.view.all Char.isWhitespace do
         throwErrorAt stx "Expected a single code element, such as `round_0` in backticks"
-    | other => throwErrorAt other "Expected a single code element, such as `round_0` in backticks"
+    | _ => throwErrorAt stx "Expected a single code element, such as `round_0` in backticks"
   if h : codes.size = 1 then return codes[0]
   else throwError "Expected exactly one code element, such as `round_0` in backticks"
 
@@ -352,9 +351,9 @@ declared by exactly one anchor (such as `Rnd_DN_pt_monotone`). Renders the Coq n
 its line at the pinned commit. Unknown, unanchored, ambiguous and shadowed names are errors.
 -/
 @[doc_role]
-def coq (xs : TSyntaxArray `inline) : DocM (Inline ElabInline) := do
+def coq (xs : TSyntaxArray ``Parser.inline) : DocM (Inline ElabInline) := do
   let code ← codeArg xs
-  let text := code.getString.trimAscii.toString
+  let text := code.getVersoCode.trimAscii.toString
   let anchor ← resolveOrThrow text (← getRef) fun s => "{coq}`" ++ s ++ "`"
   if let #[declName] := anchor.leanNames then addConstInfo code declName
   return .custom anchor #[.link #[.code anchor.coqName] anchor.url]
@@ -364,9 +363,9 @@ Links a whole Flocq source file at the pinned commit: `{coq_file}` followed by a
 a path such as `src/Core/Generic_fmt.v`, or a unique suffix such as `Generic_fmt.v`.
 -/
 @[doc_role]
-def coq_file (xs : TSyntaxArray `inline) : DocM (Inline ElabInline) := do
+def coq_file (xs : TSyntaxArray ``Parser.inline) : DocM (Inline ElabInline) := do
   let code ← codeArg xs
-  let text := code.getString.trimAscii.toString
+  let text := code.getVersoCode.trimAscii.toString
   let found := flocqSourceFiles.filter fun path => path == text || path.endsWith ("/" ++ text)
   if h : found.size = 1 then
     return .link #[.code found[0]] (sourceFileUrl found[0])
@@ -391,10 +390,10 @@ checks the quote verbatim against the pinned checkout, through the end of the de
 sentence unless a final line `...` marks it as shortened.
 -/
 @[doc_code_block coq]
-def coqQuote (flocqAnchor : Ident) (code : StrLit) : DocM (Block ElabInline ElabBlock) := do
+def coqQuote (flocqAnchor : Ident) (code : VersoCodeBlock) : DocM (Block ElabInline ElabBlock) := do
   let text := flocqAnchor.getId.toString (escape := false)
   let anchor ← resolveOrThrow text flocqAnchor id
-  let source := code.getString
+  let source := code.getVersoCodeBlock
   let firstLine := (source.splitOn "\n").headD ""
   unless declaresName firstLine anchor.coqName do
     throwErrorAt code m!"A Flocq quote must begin at its anchored line \

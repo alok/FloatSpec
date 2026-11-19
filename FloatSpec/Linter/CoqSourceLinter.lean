@@ -247,6 +247,7 @@ def flocqCitationLinter : Linter where run := withSetOptionIn fun stx => do
   if (← get).messages.hasErrors then return
   for doc in markdownDocs stx do
     let text := match doc[1] with
+      | .node _ `Lean.Parser.Command.commentBody #[.atom _ val, _] => val
       | .atom _ val => val
       | _ => ""
     let uses := markdownFlocqSyntax text

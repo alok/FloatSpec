@@ -1872,7 +1872,7 @@ theorem validStandardFloatOfModel64 (x : Float.Model) :
                 simp [h])
             omega) (by omega)
         simp only [specFloat_bounded, Bool.and_eq_true, decide_eq_true_eq] at hspec
-        exact ⟨lt_of_lt_of_le (by norm_num) hmLow, hspec.1, hspec.2⟩
+        exact ⟨hspec.1, hspec.2⟩
 
 /-- Decoding a canonical Lean binary32 model yields a valid FLoCq binary32 value. -/
 theorem validStandardFloatOfModel32 (x : Float32.Model) :
@@ -1927,7 +1927,7 @@ theorem validStandardFloatOfModel32 (x : Float32.Model) :
                 simp [h])
             omega) (by omega)
         simp only [specFloat_bounded, Bool.and_eq_true, decide_eq_true_eq] at hspec
-        exact ⟨lt_of_lt_of_le (by norm_num) hmLow, hspec.1, hspec.2⟩
+        exact ⟨hspec.1, hspec.2⟩
 
 theorem standardFloatOfModel64_model64OfStandardFloat
     (x : StandardFloat)

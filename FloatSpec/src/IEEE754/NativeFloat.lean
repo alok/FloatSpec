@@ -48,6 +48,11 @@ bound `2 ^ 128`, `|ε| ≤ 2 ^ (-24)` and `|η| ≤ 2 ^ (-150)`.
 open FloatSpec.Core.FLT (FLT_exp)
 open FloatSpec.IEEE754.BinarySingleNaN.Source (mode round_mode)
 
+-- In Mathlib v4.36.0's module system, `Real.lt` is `@[no_expose]` rather than
+-- `@[irreducible]`; in non-module files `whnf` otherwise unfolds `Real.lt`
+-- through `(2 : ℝ) ^ (1024 : ℤ)` and hits `maxRecDepth`.
+attribute [local irreducible] Real.instLT
+
 namespace FloatSpec.IEEE754.NativeFloat
 
 /-! ## Helpers shared by both formats -/

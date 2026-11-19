@@ -2727,7 +2727,6 @@ theorem round_any_correct
 
 theorem round_DN_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zfloor y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e x l)
     (He : e = cexp beta fexp x ∨
@@ -2803,7 +2802,6 @@ theorem round_trunc_any_correct'
 
 theorem round_trunc_DN_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zfloor y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -2827,7 +2825,6 @@ theorem round_trunc_DN_correct
 
 theorem round_trunc_DN_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zfloor y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -2850,7 +2847,6 @@ theorem round_trunc_DN_correct'
 
 theorem round_UP_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zceil y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e x l)
     (He : e = cexp beta fexp x ∨
@@ -2873,7 +2869,6 @@ theorem round_UP_correct
 
 theorem round_trunc_UP_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zceil y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -2898,7 +2893,6 @@ theorem round_trunc_UP_correct
 
 theorem round_trunc_UP_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zceil y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3172,7 +3166,6 @@ theorem round_trunc_sign_any_correct
 
 theorem round_sign_DN_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zfloor y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (He : e = cexp beta fexp x ∨
@@ -3197,7 +3190,6 @@ theorem round_sign_DN_correct
 
 theorem round_trunc_sign_DN_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zfloor y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ fexp (((FloatSpec.Core.Digits.Zdigits beta m)) + e) ∨
@@ -3223,7 +3215,6 @@ theorem round_trunc_sign_DN_correct
 
 theorem round_trunc_sign_DN_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zfloor y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ cexp beta fexp x ∨ l = Location.loc_Exact)
@@ -3248,7 +3239,6 @@ theorem round_trunc_sign_DN_correct'
 
 theorem round_sign_UP_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zceil y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (He : e = cexp beta fexp x ∨
@@ -3272,7 +3262,6 @@ theorem round_sign_UP_correct
 
 theorem round_trunc_sign_UP_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zceil y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ fexp (((FloatSpec.Core.Digits.Zdigits beta m)) + e) ∨
@@ -3297,7 +3286,6 @@ theorem round_trunc_sign_UP_correct
 
 theorem round_trunc_sign_UP_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Zceil y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ cexp beta fexp x ∨ l = Location.loc_Exact)
@@ -3321,7 +3309,6 @@ theorem round_trunc_sign_UP_correct'
 
 theorem round_ZR_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Ztrunc y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e x l)
     (He : e = cexp beta fexp x ∨
@@ -3344,7 +3331,6 @@ theorem round_ZR_correct
 
 theorem round_trunc_ZR_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Ztrunc y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3369,7 +3355,6 @@ theorem round_trunc_ZR_correct
 
 theorem round_trunc_ZR_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Ztrunc y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3393,7 +3378,6 @@ theorem round_trunc_ZR_correct'
 
 theorem round_sign_ZR_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Ztrunc y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (He : e = cexp beta fexp x ∨
@@ -3416,7 +3400,6 @@ theorem round_sign_ZR_correct
 
 theorem round_trunc_sign_ZR_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Ztrunc y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ fexp (((FloatSpec.Core.Digits.Zdigits beta m)) + e) ∨
@@ -3440,7 +3423,6 @@ theorem round_trunc_sign_ZR_correct
 
 theorem round_trunc_sign_ZR_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd (fun y => FloatSpec.Core.Raux.Ztrunc y)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ cexp beta fexp x ∨ l = Location.loc_Exact)
@@ -3463,8 +3445,6 @@ theorem round_trunc_sign_ZR_correct'
 
 theorem round_NE_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest (fun t => !(decide (2 ∣ t))))]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e x l)
     (He : e = cexp beta fexp x ∨
@@ -3487,8 +3467,6 @@ theorem round_NE_correct
 
 theorem round_trunc_NE_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest (fun t => !(decide (2 ∣ t))))]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3513,8 +3491,6 @@ theorem round_trunc_NE_correct
 
 theorem round_trunc_NE_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest (fun t => !(decide (2 ∣ t))))]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3538,8 +3514,6 @@ theorem round_trunc_NE_correct'
 
 theorem round_sign_NE_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest (fun t => !(decide (2 ∣ t))))]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (He : e = cexp beta fexp x ∨
@@ -3563,8 +3537,6 @@ theorem round_sign_NE_correct
 
 theorem round_trunc_sign_NE_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest (fun t => !(decide (2 ∣ t))))]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ fexp (((FloatSpec.Core.Digits.Zdigits beta m)) + e) ∨
@@ -3589,8 +3561,6 @@ theorem round_trunc_sign_NE_correct
 
 theorem round_trunc_sign_NE_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest (fun t => !(decide (2 ∣ t))))]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ cexp beta fexp x ∨ l = Location.loc_Exact)
@@ -3614,8 +3584,6 @@ theorem round_trunc_sign_NE_correct'
 
 theorem round_NA_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest FloatSpec.Core.Generic_fmt.ZnearestA)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e x l)
     (He : e = cexp beta fexp x ∨
@@ -3638,8 +3606,6 @@ theorem round_NA_correct
 
 theorem round_trunc_NA_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest FloatSpec.Core.Generic_fmt.ZnearestA)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3664,8 +3630,6 @@ theorem round_trunc_NA_correct
 
 theorem round_trunc_NA_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest FloatSpec.Core.Generic_fmt.ZnearestA)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx0 : 0 ≤ x)
     (Hx : inbetween_float beta m e x l)
@@ -3689,8 +3653,6 @@ theorem round_trunc_NA_correct'
 
 theorem round_sign_NA_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest FloatSpec.Core.Generic_fmt.ZnearestA)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (He : e = cexp beta fexp x ∨
@@ -3714,8 +3676,6 @@ theorem round_sign_NA_correct
 
 theorem round_trunc_sign_NA_correct
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest FloatSpec.Core.Generic_fmt.ZnearestA)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ fexp (((FloatSpec.Core.Digits.Zdigits beta m)) + e) ∨
@@ -3740,8 +3700,6 @@ theorem round_trunc_sign_NA_correct
 
 theorem round_trunc_sign_NA_correct'
     [FloatSpec.Core.Generic_fmt.Valid_exp fexp]
-    [FloatSpec.Core.Generic_fmt.Valid_rnd
-      (FloatSpec.Core.Generic_fmt.Znearest FloatSpec.Core.Generic_fmt.ZnearestA)]
     (x : ℝ) (m e : Int) (l : Location)
     (Hx : inbetween_float beta m e (|x|) l)
     (Heq : e ≤ cexp beta fexp x ∨ l = Location.loc_Exact)

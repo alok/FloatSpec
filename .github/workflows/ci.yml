@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     # About 50-60 min with lean-action's cache warm. A cold GitHub cache no
     # longer rebuilds Mathlib: lean-action downloads Mathlib's prebuilt
-    # v4.34.0 oleans (`lake exe cache get`) and elaborates only FloatSpec.
+    # v4.36.0 oleans (`lake exe cache get`) and elaborates only FloatSpec.
     # Cold, in run 36075003395, lean-action took 15.9 min: 1.6 for the cache,
     # about 8 for FloatSpec, about 5 for the C objects of the Mathlib modules
     # the two executables link, and the whole job 69 min. Before the stable
@@ -52,7 +52,7 @@ jobs:
 
       - uses: leanprover/lean-action@v1
         with:
-          # lean-toolchain and the Mathlib pin are both stable v4.34.0, so
+          # lean-toolchain and the Mathlib pin are both stable v4.36.0, so
           # Mathlib's prebuilt cache matches this toolchain.
           use-mathlib-cache: true
           build: true
