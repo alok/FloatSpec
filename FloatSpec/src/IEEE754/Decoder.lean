@@ -73,7 +73,7 @@ mantissa `2^52` and exponent `-52`, representing `1.0`. -/
 theorem ofBits_one_val :
     (ofBits oneBits).val =
       FullFloat.F754_finite false (2 ^ 52) (-52) := by
-  decide
+  decide +kernel
 
 /-- The `0x3FF0000000000000` pattern decodes to `1 : ℝ`. -/
 theorem toReal_one : toReal oneBits = 1 := by

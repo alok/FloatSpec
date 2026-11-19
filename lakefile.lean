@@ -36,7 +36,7 @@ package FloatSpec where
 
 /-! Dependencies -/
 
-require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.34.0"
+require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.35.0"
 
 /-- Linters for FloatSpec (prefer grind over omega, etc).
     Stdlib only, provides linter.preferGrind option.
