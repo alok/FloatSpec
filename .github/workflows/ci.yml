@@ -9,7 +9,10 @@ permissions:
 
 jobs:
   build-and-trust:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, whose GCC defaults to C23, and
+    # OCaml 4.14.1 (needed for the Rocq toolchain below) no longer compiles
+    # there ("too many arguments to function" in interp.c, run 52204633184).
+    runs-on: ubuntu-24.04
     # About 50-60 min with lean-action's cache warm. A cold GitHub cache no
     # longer rebuilds Mathlib: lean-action downloads Mathlib's prebuilt
     # v4.36.0 oleans (`lake exe cache get`) and elaborates only FloatSpec.
